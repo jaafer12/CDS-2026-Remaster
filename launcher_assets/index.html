@@ -1,0 +1,1904 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Conflict: Desert Storm — 2026 Remaster Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-dark: #0a0c10;
+    --glass: rgba(16, 20, 27, 0.72);
+    --glass-strong: rgba(14, 18, 24, 0.88);
+    --border: rgba(255, 255, 255, 0.09);
+    --border-gold: rgba(235, 181, 78, 0.55);
+    --gold: #ebb54e;
+    --gold-bright: #ffd275;
+    --gold-dim: rgba(235, 181, 78, 0.16);
+    --teal: #38bdf8;
+    --green: #34d399;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+  }
+
+  body {
+    font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+    background: var(--bg-dark);
+    color: var(--text);
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Dynamic Hero Backgrounds */
+  .bg-layer {
+    position: fixed;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 1.2s ease;
+    transform: scale(1.03);
+    z-index: 0;
+  }
+  .bg-layer.active {
+    opacity: 1;
+    transform: scale(1);
+  }
+  .bg-layer.inactive {
+    opacity: 0;
+    transform: scale(1.06);
+  }
+
+  .bg-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    background:
+      linear-gradient(270deg, rgba(8, 10, 14, 0.94) 0%, rgba(10, 12, 16, 0.72) 44%, rgba(10, 12, 16, 0.25) 100%),
+      linear-gradient(0deg, rgba(8, 10, 14, 0.96) 0%, rgba(8, 10, 14, 0.35) 38%, rgba(8, 10, 14, 0.45) 100%);
+  }
+
+  #dust-canvas {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    opacity: 0.65;
+  }
+
+  /* App Shell */
+  .app-shell {
+    position: relative;
+    z-index: 3;
+    display: grid;
+    grid-template-columns: 230px 1fr;
+    height: 100vh;
+    width: 100vw;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    background: rgba(10, 13, 18, 0.84);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    border-left: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    padding: 24px 16px 18px;
+    justify-content: space-between;
+  }
+
+  .brand {
+    padding: 4px 10px 22px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 18px;
+  }
+  .brand-tag {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 11px;
+    letter-spacing: 2.5px;
+    color: var(--gold);
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+  .brand-title {
+    font-size: 19px;
+    font-weight: 900;
+    line-height: 1.2;
+    margin-top: 4px;
+    background: linear-gradient(135deg, #fff 30%, #ebb54e 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .nav-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.22s ease;
+    text-align: right;
+  }
+  .nav-btn svg {
+    width: 19px;
+    height: 19px;
+    flex-shrink: 0;
+    opacity: 0.75;
+    transition: all 0.22s ease;
+  }
+  .nav-btn:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.05);
+  }
+  .nav-btn.active {
+    color: var(--gold-bright);
+    background: linear-gradient(90deg, rgba(235, 181, 78, 0.05), rgba(235, 181, 78, 0.18));
+    border-color: var(--border-gold);
+    box-shadow: 0 4px 20px rgba(235, 181, 78, 0.12);
+  }
+  .nav-btn.active svg {
+    opacity: 1;
+    stroke: var(--gold-bright);
+  }
+
+  .hw-box {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .hw-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 5px;
+    color: #e2e8f0;
+    font-weight: 700;
+  }
+  .dot-live {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 10px var(--green);
+  }
+
+  /* Main Content Area */
+  .main-area {
+    position: relative;
+    padding: 28px 36px 26px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+  }
+  .main-area::-webkit-scrollbar { width: 6px; }
+  .main-area::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.16); border-radius: 4px; }
+
+  .view {
+    display: none;
+    height: 100%;
+    animation: fadeSlide 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .view.active {
+    display: flex;
+    flex-direction: column;
+  }
+
+  @keyframes fadeSlide {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* PLAY HUB VIEW */
+  .play-view {
+    justify-content: space-between;
+  }
+
+  .top-badges {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .pill {
+    font-family: 'Rajdhani', 'Cairo', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.65);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(10px);
+    color: #e2e8f0;
+  }
+  .pill.gold {
+    background: rgba(235, 181, 78, 0.16);
+    border-color: var(--border-gold);
+    color: var(--gold-bright);
+  }
+
+  .hero-block {
+    max-width: 620px;
+    margin-top: auto;
+    margin-bottom: 26px;
+  }
+  .hero-kicker {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 14px;
+    letter-spacing: 3px;
+    color: var(--gold);
+    font-weight: 700;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .hero-title {
+    font-size: 42px;
+    font-weight: 900;
+    line-height: 1.12;
+    letter-spacing: -0.5px;
+    text-shadow: 0 6px 30px rgba(0, 0, 0, 0.7);
+  }
+  .hero-desc {
+    font-size: 14.5px;
+    color: #cbd5e1;
+    line-height: 1.75;
+    margin-top: 12px;
+    margin-bottom: 22px;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8);
+  }
+
+  .cta-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .btn-play {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 15px 36px;
+    border-radius: 14px;
+    border: none;
+    background: linear-gradient(135deg, #f3c461 0%, #d99526 100%);
+    color: #0b0e13;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 10px 32px rgba(235, 181, 78, 0.38), inset 0 1px 0 rgba(255,255,255,0.45);
+    transition: all 0.22s ease;
+  }
+  .btn-play:hover {
+    transform: translateY(-2px) scale(1.02);
+    box-shadow: 0 14px 40px rgba(235, 181, 78, 0.55);
+  }
+  .btn-play:active {
+    transform: translateY(0) scale(0.99);
+  }
+
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 15px 22px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(15, 20, 28, 0.65);
+    backdrop-filter: blur(12px);
+    color: #fff;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.35);
+  }
+
+  /* Game Switcher Cards */
+  .game-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .game-card {
+    position: relative;
+    height: 112px;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1.5px solid var(--border);
+    cursor: pointer;
+    transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    display: flex;
+    align-items: flex-end;
+    padding: 14px 18px;
+    background-size: cover;
+    background-position: center;
+  }
+  .game-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(10, 12, 16, 0.2) 0%, rgba(10, 12, 16, 0.88) 100%);
+    transition: opacity 0.25s ease;
+  }
+  .game-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(255, 255, 255, 0.3);
+  }
+  .game-card.selected {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 1px var(--gold), 0 12px 30px rgba(235, 181, 78, 0.22);
+  }
+  .game-card-content {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+  .game-card h3 {
+    font-size: 15.5px;
+    font-weight: 800;
+    color: #fff;
+  }
+  .game-card p {
+    font-family: 'Rajdhani', 'Cairo', sans-serif;
+    font-size: 12px;
+    color: #cbd5e1;
+    margin-top: 2px;
+  }
+  .card-status {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(235, 181, 78, 0.2);
+    color: var(--gold-bright);
+    border: 1px solid var(--border-gold);
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+  .game-card.selected .card-status {
+    opacity: 1;
+  }
+
+  /* PANEL VIEWS (Graphics / Controls / Tools) */
+  .panel-header {
+    margin-bottom: 20px;
+  }
+  .panel-header h2 {
+    font-size: 26px;
+    font-weight: 900;
+  }
+  .panel-header p {
+    font-size: 13.5px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  .glass-card {
+    background: var(--glass);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px 20px;
+    margin-bottom: 14px;
+  }
+
+  .section-label {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--gold-bright);
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .chip-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+  .chip-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+  .chip-grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+
+  .choice-chip {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 11px 12px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    color: #cbd5e1;
+  }
+  .choice-chip:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+  }
+  .choice-chip.active {
+    background: var(--gold-dim);
+    border-color: var(--gold);
+    color: #fff;
+    box-shadow: 0 4px 16px rgba(235, 181, 78, 0.16);
+  }
+  .choice-chip strong {
+    display: block;
+    font-size: 14px;
+    font-weight: 800;
+  }
+  .choice-chip span {
+    display: block;
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .choice-chip.active span {
+    color: var(--gold-bright);
+  }
+
+  /* Toggle Switch */
+  .switch-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  .switch {
+    position: relative;
+    width: 48px;
+    height: 26px;
+  }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider {
+    position: absolute;
+    inset: 0;
+    background: rgba(255,255,255,0.15);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: 0.25s;
+  }
+  .slider::before {
+    content: "";
+    position: absolute;
+    height: 20px;
+    width: 20px;
+    left: 3px;
+    bottom: 3px;
+    background: #fff;
+    border-radius: 50%;
+    transition: 0.25s;
+  }
+  .switch input:checked + .slider {
+    background: var(--gold);
+  }
+  .switch input:checked + .slider::before {
+    transform: translateX(22px);
+    background: #0b0e13;
+  }
+
+  /* Keybind Grid */
+  .keys-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .key-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 14px;
+    font-size: 13px;
+  }
+  .keycap {
+    font-family: 'Rajdhani', monospace;
+    font-weight: 700;
+    font-size: 12.5px;
+    background: rgba(235, 181, 78, 0.16);
+    border: 1px solid var(--border-gold);
+    color: var(--gold-bright);
+    padding: 3px 10px;
+    border-radius: 7px;
+  }
+
+  /* Action Bar inside Panels */
+  .save-bar {
+    margin-top: auto;
+    padding-top: 10px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 22px;
+    left: 26px;
+    z-index: 99;
+    background: rgba(16, 22, 31, 0.95);
+    border: 1px solid var(--gold);
+    color: #fff;
+    padding: 12px 20px;
+    border-radius: 12px;
+    font-size: 13.5px;
+    font-weight: 700;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .toast.show {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+  /* Music Player Widget in Sidebar */
+  .music-box {
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 11px 12px;
+    margin-bottom: 10px;
+  }
+  .music-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .music-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid var(--border-gold);
+    background: var(--gold-dim);
+    color: var(--gold-bright);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.2s ease;
+  }
+  .music-btn:hover { background: var(--gold); color: #0a0c10; }
+  .music-meta {
+    flex: 1;
+    min-width: 0;
+  }
+  .music-title {
+    font-size: 11.5px;
+    font-weight: 800;
+    color: #f1f5f9;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .music-sub {
+    font-size: 10px;
+    color: var(--muted);
+  }
+  .eq-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 14px;
+  }
+  .eq-bars span {
+    width: 3px;
+    background: var(--gold);
+    border-radius: 2px;
+    height: 4px;
+    transition: height 0.2s ease;
+  }
+  .eq-bars.playing span:nth-child(1) { animation: eq 0.7s infinite alternate; }
+  .eq-bars.playing span:nth-child(2) { animation: eq 0.5s infinite alternate 0.15s; }
+  .eq-bars.playing span:nth-child(3) { animation: eq 0.85s infinite alternate 0.3s; }
+  @keyframes eq { from { height: 3px; } to { height: 14px; } }
+  .vol-slider {
+    width: 100%;
+    accent-color: var(--gold);
+    height: 4px;
+    cursor: pointer;
+  }
+
+  /* Save Manager Styles */
+  .save-input-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .text-input {
+    flex: 1;
+    background: rgba(10, 13, 18, 0.75);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    color: #fff;
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+  }
+  .text-input:focus { border-color: var(--gold); }
+  .backup-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 245px;
+    overflow-y: auto;
+  }
+  .backup-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 13px;
+  }
+  .backup-actions {
+    display: flex;
+    gap: 8px;
+  }
+  .mini-btn {
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.06);
+    color: #fff;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .mini-btn.gold { background: var(--gold-dim); border-color: var(--border-gold); color: var(--gold-bright); }
+  .mini-btn.gold:hover { background: var(--gold); color: #0a0c10; }
+  .mini-btn.danger:hover { background: rgba(239, 68, 68, 0.25); border-color: #ef4444; color: #fca5a5; }
+
+  /* Screenshot Gallery & Lightbox */
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    max-height: 410px;
+    overflow-y: auto;
+  }
+  .shot-card {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: all 0.2s ease;
+  }
+  .shot-card:hover { border-color: var(--gold); transform: translateY(-2px); }
+  .shot-thumb {
+    width: 100%;
+    height: 118px;
+    object-fit: cover;
+    display: block;
+    cursor: pointer;
+  }
+  .shot-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 10px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    background: rgba(5, 7, 10, 0.92);
+    backdrop-filter: blur(12px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 30px;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox img {
+    max-width: 92%;
+    max-height: 88%;
+    border-radius: 14px;
+    border: 1px solid var(--border-gold);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+  }
+  /* Version label + "What's New" window (shown once after each install/update) */
+  .version-chip { margin-top: 8px; display: inline-block; font: 700 12px 'Rajdhani', sans-serif; letter-spacing: 1px;
+    color: var(--gold); background: var(--gold-dim); border: 1px solid var(--border-gold); border-radius: 999px;
+    padding: 2px 10px; cursor: pointer; }
+  .version-chip:hover { color: var(--gold-bright); }
+  .wn-overlay { position: fixed; inset: 0; z-index: 900; display: none; align-items: center; justify-content: center;
+    background: rgba(4, 6, 9, 0.72); backdrop-filter: blur(6px); }
+  .wn-overlay.show { display: flex; }
+  .wn-box { width: min(560px, 90vw); max-height: 78vh; display: flex; flex-direction: column; background: var(--glass-strong);
+    border: 1px solid var(--border-gold); border-radius: 16px; box-shadow: 0 24px 60px rgba(0,0,0,0.6); overflow: hidden; }
+  .wn-head { padding: 18px 22px 12px; border-bottom: 1px solid var(--border); }
+  .wn-head h2 { font-size: 22px; font-weight: 900; color: var(--gold-bright); }
+  .wn-head div { color: var(--muted); font-size: 13px; }
+  .wn-body { padding: 14px 22px; overflow-y: auto; user-select: text; }
+  .wn-rel { margin-bottom: 16px; }
+  .wn-rel h3 { font-size: 15px; font-weight: 800; color: var(--text); margin-bottom: 6px; }
+  .wn-rel h3 span { color: var(--muted); font-weight: 600; font-size: 12px; margin-right: 8px; }
+  .wn-rel ul { padding-right: 20px; color: #cbd5e1; font-size: 14px; line-height: 1.8; }
+  .wn-rel.old { opacity: 0.6; }
+  .wn-foot { padding: 12px 22px 18px; text-align: left; }
+  .wn-foot button { font: 800 15px 'Cairo', sans-serif; color: #111; background: var(--gold); border: 0; border-radius: 10px;
+    padding: 8px 28px; cursor: pointer; }
+  .wn-foot button:hover { background: var(--gold-bright); }
+  .wn-foot button.ghost { color: var(--text); background: transparent; border: 1px solid var(--border); margin-left: 8px; }
+  .wn-foot button:disabled { opacity: 0.5; cursor: default; }
+  .update-chip { margin-top: 8px; margin-right: 6px; display: inline-block; font: 700 12px 'Cairo', sans-serif; color: var(--muted);
+    border: 1px solid var(--border); border-radius: 999px; padding: 2px 10px; cursor: pointer; }
+  .update-chip:hover { color: var(--text); }
+  .update-chip.new { color: #111; background: #4ade80; border-color: #4ade80; animation: updPulse 1.6s ease-in-out infinite; }
+  @keyframes updPulse { 50% { box-shadow: 0 0 0 5px rgba(74, 222, 128, 0.25); } }
+  .upd-bar { height: 8px; border-radius: 99px; background: rgba(255,255,255,0.08); overflow: hidden; margin-top: 12px; display: none; }
+  .upd-bar div { height: 100%; width: 0; background: var(--gold); transition: width 0.3s; }
+</style>
+</head>
+<body>
+
+  <!-- Dynamic Crossfade Hero Backgrounds -->
+  <div id="bg-cds1" class="bg-layer active" style="background-image: url('cds1_hero.png');"></div>
+  <div id="bg-cds2" class="bg-layer inactive" style="background-image: url('cds2_hero.png');"></div>
+  <div class="bg-scrim"></div>
+  <canvas id="dust-canvas"></canvas>
+
+  <div class="app-shell">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div>
+        <div class="brand">
+          <div class="brand-tag">REMASTER HUB 2026</div>
+          <div class="brand-title">عاصفة الصحراء<br>النسخة المطوّرة</div>
+          <div id="version-chip" class="version-chip" style="display:none" onclick="openWhatsNew()" title="ما الجديد"></div>
+          <div id="update-chip" class="update-chip" onclick="openUpdate()" title="التحقق من وجود إصدار جديد">التحديثات</div>
+        </div>
+
+        <nav class="nav-list">
+          <button class="nav-btn active" onclick="switchTab('play', this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+            <span>الرئيسية والتشغيل</span>
+          </button>
+          <button class="nav-btn" onclick="switchTab('graphics', this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            <span>الرسوميات و ReShade</span>
+          </button>
+          <button class="nav-btn" onclick="switchTab('controls', this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="3"/><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><circle cx="15" cy="11" r="1"/><circle cx="17" cy="13" r="1"/></svg>
+            <span>التحكم والأزرار</span>
+          </button>
+          <button class="nav-btn" onclick="switchTab('lan', this); refreshLan();">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="8" height="6" rx="1"/><rect x="14" y="3" width="8" height="6" rx="1"/><rect x="8" y="15" width="8" height="6" rx="1"/><path d="M6 9v3h12V9M12 12v3"/></svg>
+            <span>لعب مشترك (LAN)</span>
+          </button>
+          <button class="nav-btn" onclick="switchTab('saves', this); refreshBackups();">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            <span>ملفات الحفظ</span>
+          </button>
+          <button class="nav-btn" onclick="switchTab('gallery', this); refreshScreenshots();">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            <span>لقطات الشاشة</span>
+          </button>
+          <button class="nav-btn" onclick="switchTab('guide', this); renderMissionGuide();">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            <span>دليل المهام (25)</span>
+          </button>
+          <button class="nav-btn" onclick="switchTab('tools', this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span>الأدوات والنظام</span>
+          </button>
+        </nav>
+      </div>
+
+      <div>
+        <div class="music-box">
+          <div class="music-top">
+            <button class="music-btn" id="music-toggle-btn" onclick="toggleMusic()" title="تشغيل / إيقاف الموسيقى">
+              <svg id="music-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+            </button>
+            <div class="music-meta">
+              <div class="music-title" id="music-track-name">أجواء الصحراء التكتيكية</div>
+              <div class="music-sub" id="music-status-txt">موسيقى الواجهة • متوقفة</div>
+            </div>
+            <div class="eq-bars" id="eq-bars"><span></span><span></span><span></span></div>
+          </div>
+          <input type="range" class="vol-slider" id="music-vol" min="0" max="100" value="45" oninput="setMusicVolume(this.value)" />
+        </div>
+
+        <div class="hw-box">
+          <div class="hw-row"><span class="dot-live"></span> <span>RTX 3060 جاهزة</span></div>
+          <div id="sidebar-summary">2560×1440 • 60 FPS • ReShade ON</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Views -->
+    <main class="main-area">
+      <!-- 1. PLAY HUB -->
+      <section id="view-play" class="view play-view active">
+        <div class="top-badges">
+          <span class="pill gold">2026 ENHANCED EDITION</span>
+          <span class="pill" id="badge-api">Direct3D 8 → DirectX 11</span>
+          <span class="pill" id="badge-res">2560×1440 QHD</span>
+          <span class="pill" id="badge-fps">60 FPS Physics Lock</span>
+          <span class="pill gold" id="badge-sub">Subtitles: AR+EN</span>
+        </div>
+
+        <div class="hero-block">
+          <div class="hero-kicker" id="hero-kicker">PIVOTAL GAMES • 2002 CLASSIC</div>
+          <h1 class="hero-title" id="hero-title">Conflict: Desert Storm</h1>
+          <p class="hero-desc" id="hero-desc">
+            قُد فرقة القوات الخاصة المكوّنة من 4 جنود في مهام تكتيكية خلف خطوط العدو.
+            محدّثة بالكامل لعام 2026 بدقة 2K عريضة، تنعيم حواف MSAA، تحسينات إضاءة ReShade، وتثبيت 60 إطارًا لفيزياء مثالية.
+          </p>
+          <div class="cta-row">
+            <button class="btn-play" onclick="launchSelectedGame()">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+              <span>تشغيل المهمة الآن</span>
+            </button>
+            <button class="btn-secondary" onclick="switchTab('graphics', document.querySelectorAll('.nav-btn')[1])">
+              تخصيص الرسوميات
+            </button>
+          </div>
+        </div>
+
+        <div class="game-cards">
+          <div id="card-cds1" class="game-card selected" style="background-image: url('cds1_hero.png');" onclick="selectGame('cds1')">
+            <div class="game-card-content">
+              <div>
+                <h3>Conflict: Desert Storm I</h3>
+                <p id="pt-cds1">2002 • D3D8 → DX11 • وقت اللعب: 0 دقيقة</p>
+              </div>
+              <span class="card-status">مُختار</span>
+            </div>
+          </div>
+
+          <div id="card-cds2" class="game-card" style="background-image: url('cds2_hero.png');" onclick="selectGame('cds2')">
+            <div class="game-card-content">
+              <div>
+                <h3>Conflict: Desert Storm II</h3>
+                <p id="pt-cds2">Back to Baghdad • D3D9 → DX11 • وقت اللعب: 0 دقيقة</p>
+              </div>
+              <span class="card-status">مُختار</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. GRAPHICS & RESHADE -->
+      <section id="view-graphics" class="view">
+        <div class="panel-header">
+          <h2>الرسوميات وتحسينات ReShade</h2>
+          <p>تُطبّق هذه الإعدادات تلقائيًا على كلا الجزأين عبر dgVoodoo2 والريجستري وReShade 6.8</p>
+        </div>
+
+        <div class="glass-card">
+          <div class="section-label"><span>دقة العرض (Widescreen Resolution)</span></div>
+          <div class="chip-grid" id="res-chips">
+            <div class="choice-chip active" data-val="2560x1440" onclick="pickChip('res', this)"><strong>2560×1440</strong><span>2K QHD (موصى به)</span></div>
+            <div class="choice-chip" data-val="1920x1080" onclick="pickChip('res', this)"><strong>1920×1080</strong><span>Full HD 16:9</span></div>
+            <div class="choice-chip" data-val="1600x900" onclick="pickChip('res', this)"><strong>1600×900</strong><span>HD+ 16:9</span></div>
+            <div class="choice-chip" data-val="1280x720" onclick="pickChip('res', this)"><strong>1280×720</strong><span>HD 720p</span></div>
+          </div>
+        </div>
+
+        <div class="glass-card">
+          <div class="section-label"><span>الأداء وجودة الصورة (dgVoodoo2)</span></div>
+          <div style="display:grid; grid-template-columns: 1fr 1.5fr; gap: 14px;">
+            <div>
+              <div style="font-size:12px; color:var(--muted); margin-bottom:8px;">محدد الإطارات (FPS Cap)</div>
+              <div class="chip-grid cols-2" id="fps-chips">
+                <div class="choice-chip active" data-val="120" onclick="pickChip('fps', this)"><strong>120 FPS</strong><span>حديث وسلس جداً</span></div>
+                <div class="choice-chip" data-val="60" onclick="pickChip('fps', this)"><strong>60 FPS</strong><span>آمن وسلس</span></div>
+              </div>
+            </div>
+            <div>
+              <div style="font-size:12px; color:var(--muted); margin-bottom:8px;">تنعيم الحواف (SMAA / MSAA)</div>
+              <div class="chip-grid" id="msaa-chips">
+                <div class="choice-chip active" data-val="appdriven" onclick="pickChip('msaa', this)"><strong>SMAA</strong><span>موصى به لـ MXAO</span></div>
+                <div class="choice-chip" data-val="2x" onclick="pickChip('msaa', this)"><strong>2x</strong><span>خفيف</span></div>
+                <div class="choice-chip" data-val="4x" onclick="pickChip('msaa', this)"><strong>4x</strong><span>متوازن</span></div>
+                <div class="choice-chip" data-val="8x" onclick="pickChip('msaa', this)"><strong>8x</strong><span>بدون MXAO</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card" id="hdfmv-card">
+          <div class="switch-row">
+            <div>
+              <div style="font-size:14px; font-weight:800; color:var(--gold-bright);">فيديوهات HD مع ترجمة عربية (الجزء الثاني)</div>
+              <div style="font-size:12px; color:var(--muted);">إيجازات المهمات والمشاهد السينمائية بدقة مضاعفة بالذكاء الاصطناعي، مع ترجمة عربية مدمجة</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="hdfmv-toggle" checked onchange="state.hd_fmv = this.checked;">
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="glass-card">
+          <div class="switch-row">
+            <div>
+              <div style="font-size:14px; font-weight:800; color:var(--gold-bright);">محرك الشيدرات البصرية (ReShade 6.8)</div>
+              <div style="font-size:12px; color:var(--muted);">اضغط Home داخل اللعبة للتعديل المباشر، أو Scroll Lock للمقارنة الفورية</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="reshade-toggle" checked onchange="state.reshade = this.checked; updateSummary();">
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="switch-row" style="padding:8px 12px; background:rgba(235,181,78,0.08); border:1px solid var(--border-gold); border-radius:10px;">
+            <div>
+              <div style="font-size:13px; font-weight:800; color:#fff;">ظلال الجيل الحديث (qUINT MXAO — Ambient Occlusion)</div>
+              <div style="font-size:11.5px; color:var(--muted);">يضيف ظلالًا واقعية تحت الجنود والمركبات وزوايا المباني</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="mxao-toggle" checked onchange="state.mxao = this.checked; updateSummary();">
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="chip-grid cols-3" id="preset-chips">
+            <div class="choice-chip active" data-val="ultra" onclick="pickChip('preset', this)">
+              <strong>ULTRA REMASTER ★</strong>
+              <span>متوازن ونظيف: MXAO + Bloom + Lightroom + CAS + SMAA</span>
+            </div>
+            <div class="choice-chip" data-val="cinematic" onclick="pickChip('preset', this)">
+              <strong>Tactical Cinematic</strong>
+              <span>تباين سينمائي عميق + HDR + Vignette دافئ</span>
+            </div>
+            <div class="choice-chip" data-val="crisp" onclick="pickChip('preset', this)">
+              <strong>Crisp Classic</strong>
+              <span>حدة وتنعيم فقط بألوان 2002 الأصلية</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="save-bar">
+          <button class="btn-play" style="padding:12px 28px; font-size:14.5px;" onclick="saveSettings()">حفظ وتطبيق الإعدادات</button>
+        </div>
+      </section>
+
+      <!-- 3. CONTROLS -->
+      <section id="view-controls" class="view">
+        <div class="panel-header">
+          <h2>التحكم والأزرار</h2>
+          <p>يمكنك التبديل في أي وقت بين التخطيط العصري (2026) والتخطيط الأصلي (2002)</p>
+        </div>
+
+        <div class="glass-card">
+          <div class="section-label"><span>ملف التحكم النشط</span></div>
+          <div class="chip-grid cols-2">
+            <div class="choice-chip active" id="ctrl-modern" onclick="applyControlScheme('modern')">
+              <strong>تخطيط 2026 العصري (موصى به)</strong>
+              <span>C للانحناء • M للأهداف • Z/X لتبديل الجنود • +/- للمنظار</span>
+            </div>
+            <div class="choice-chip" id="ctrl-classic" onclick="applyControlScheme('classic')">
+              <strong>تخطيط 2002 الأصلي</strong>
+              <span>استعادة ملف default.key.bak الأصلي كما صدر من المطور</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card">
+          <div class="section-label"><span>خريطة الأزرار السريعة (2026 Modern Tactical)</span></div>
+          <div class="keys-grid">
+            <div class="key-item"><span>الحركة</span><span class="keycap">W A S D</span></div>
+            <div class="key-item"><span>إطلاق النار / التصويب الدقيق</span><span class="keycap">LMB / RMB</span></div>
+            <div class="key-item"><span>الانحناء والانبطاح (Stance)</span><span class="keycap">C / SPACE</span></div>
+            <div class="key-item"><span>التفاعل وإعادة التلقيم</span><span class="keycap">R</span></div>
+            <div class="key-item"><span>تبديل الجنود</span><span class="keycap">1-4 / Z / X</span></div>
+            <div class="key-item"><span>الخريطة والأهداف</span><span class="keycap">M / F1</span></div>
+            <div class="key-item"><span>السلاح التالي / السابق</span><span class="keycap">عجلة الماوس</span></div>
+            <div class="key-item"><span>الحقيبة والأسلحة</span><span class="keycap">LEFT SHIFT</span></div>
+            <div class="key-item"><span>الميلان يسار / يمين</span><span class="keycap">Q / E</span></div>
+            <div class="key-item"><span>الهدف التالي</span><span class="keycap">LEFT ALT / زر الماوس الأوسط</span></div>
+            <div class="key-item"><span>كل الفرقة: اتبعني / اثبتوا</span><span class="keycap">V / B</span></div>
+            <div class="key-item"><span>حفظ سريع داخل اللعبة</span><span class="keycap">F5</span></div>
+            <div class="key-item"><span>تقريب وتبعيد المنظار</span><span class="keycap">+ / -</span></div>
+            <div class="key-item"><span>أوامر الفرقة</span><span class="keycap">LEFT ALT + F / H / G</span></div>
+            <div class="key-item"><span>قائمة ReShade / مقارنة</span><span class="keycap">HOME / SCROLL LOCK</span></div>
+            <div class="key-item"><span>إظهار / إخفاء الترجمة الفورية</span><span class="keycap">F10</span></div>
+            <div class="key-item"><span>حفظ احتياطي فوري أثناء اللعب</span><span class="keycap">F9</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- LAN CO-OP (part 1) -->
+      <section id="view-lan" class="view">
+        <div class="panel-header">
+          <h2>لعب مشترك على نفس الشبكة (الجزء الأول)</h2>
+          <p>حتى 4 لاعبين على نفس الواي فاي أو الراوتر • نظام اللعب الجماعي الأصلي للعبة (DirectPlay)</p>
+        </div>
+
+        <div class="glass-card">
+          <div class="section-label"><span>هذا الجهاز</span></div>
+          <div class="keys-grid">
+            <div class="key-item"><span>عنوان IP لهذا الجهاز (أعطه لصديقك)</span><span class="keycap" id="lan-myip">...</span></div>
+            <div class="key-item"><span>الجدار الناري للشبكة المحلية</span><span class="keycap" id="lan-fw">...</span></div>
+          </div>
+          <div style="display:flex; gap:10px; margin-top:14px; flex-wrap:wrap;">
+            <input type="text" id="lan-name" class="text-input" style="flex:1; min-width:180px;" maxlength="15" placeholder="اسمك في اللعبة (إنجليزي)" />
+            <input type="text" id="lan-host" class="text-input" style="flex:1; min-width:180px;" placeholder="IP جهاز المضيف (للمنضم فقط) مثال 192.168.0.179" />
+          </div>
+          <div style="display:flex; gap:10px; margin-top:14px; flex-wrap:wrap;">
+            <button class="btn-play" style="padding:10px 22px; font-size:13.5px; border-radius:10px;" onclick="lanStart()">حفظ وتشغيل الجزء الأول</button>
+            <button class="btn-secondary" onclick="lanSave()">حفظ فقط</button>
+          </div>
+        </div>
+
+        <div class="glass-card">
+          <div class="section-label"><span>الحملة القصصية المشتركة عبر الشبكة (بث Sunshine)</span></div>
+          <div class="keys-grid">
+            <div class="key-item"><span>خادم البث Sunshine</span><span class="keycap" id="st-sun">...</span></div>
+            <div class="key-item"><span>تعريف يد التحكم الافتراضية (ViGEmBus)</span><span class="keycap" id="st-vigem">...</span></div>
+            <div class="key-item"><span>1. صديقك يثبّت تطبيق Moonlight (مجاني) على جهازه أو هاتفه ويوصل يد تحكم</span><span class="keycap">Moonlight</span></div>
+            <div class="key-item"><span>2. في Moonlight يضيف جهازك بالعنوان المكتوب أعلاه، فيظهر له رقم PIN</span><span class="keycap">PIN</span></div>
+            <div class="key-item"><span>3. أنت تضغط «إعدادات Sunshine» ← PIN وتكتب الرقم (مرة واحدة فقط)</span><span class="keycap">اقتران</span></div>
+            <div class="key-item"><span>4. صديقك يختار «Conflict Desert Storm - Story Co-op» فتبدأ اللعبة عندك</span><span class="keycap">تشغيل</span></div>
+            <div class="key-item"><span>5. القائمة الرئيسية ← CO-OP: أنت تضغط SPACE وصديقك يضغط A على يده</span><span class="keycap">SPACE / A</span></div>
+            <div class="key-item"><span>الجزء الثاني: لا يدعم اللعب المشترك. صديقك يختار «Conflict Desert Storm II - Take Turns» ليشاهد ويلعب بالتناوب</span><span class="keycap">بالتناوب</span></div>
+          </div>
+          <div style="display:flex; gap:10px; margin-top:14px; flex-wrap:wrap;">
+            <button class="btn-play" style="padding:10px 22px; font-size:13.5px; border-radius:10px;" onclick="callApi('open_sunshine')">إعدادات Sunshine (إدخال PIN)</button>
+          </div>
+        </div>
+
+        <div class="glass-card">
+          <div class="section-label"><span>طريقة اللعب</span></div>
+          <div class="keys-grid">
+            <div class="key-item"><span>1. كل جهاز يحتاج نسخة من هذا المجلد كاملاً + المشغل</span><span class="keycap">نفس النسخة</span></div>
+            <div class="key-item"><span>2. اضغط «حفظ» مرة واحدة على كل جهاز ووافق على نافذة Windows</span><span class="keycap">الجدار الناري</span></div>
+            <div class="key-item"><span>3. المضيف: VERSUS ← LEGACY ONLINE ← HOST SESSION ← LAN ← CONTINUE</span><span class="keycap">HOST</span></div>
+            <div class="key-item"><span>4. الأصدقاء: VERSUS ← LEGACY ONLINE ← JOIN SESSION ← LAN</span><span class="keycap">JOIN</span></div>
+            <div class="key-item"><span>للعب كفريق واحد: اختر RECOVERY أو ASSAULT/DEFEND أو TEAM DEATHMATCH وضعوا أنفسكم بنفس الفريق من TEAM / SKILL SELECTION</span><span class="keycap">حتى 8 لاعبين</span></div>
+            <div class="key-item"><span>الحملة القصصية معاً: من CO-OP في القائمة الرئيسية على نفس الجهاز (شاشة مقسومة + يد تحكم)</span><span class="keycap">CO-OP</span></div>
+            <div class="key-item"><span>منفذ اللعبة على الشبكة (يُفتح تلقائياً)</span><span class="keycap">UDP 22426</span></div>
+            <div class="key-item"><span>إذا لم تظهر الجلسة: تأكد أن الجهازين على نفس الراوتر وليس شبكة ضيف</span><span class="keycap">نصيحة</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. SAVE GAMES MANAGER -->
+      <section id="view-saves" class="view">
+        <div class="panel-header">
+          <h2>إدارة ملفات الحفظ (Save Manager)</h2>
+          <p>أنشئ نسخًا احتياطية مؤرّخة لتقدمك في المهام واستعدها في أي وقت بضغطة زر</p>
+        </div>
+
+        <div class="glass-card">
+          <div class="section-label">
+            <span>اختر اللعبة</span>
+            <span id="live-save-badge" style="color:var(--muted); font-weight:600;">جاري الفحص...</span>
+          </div>
+          <div class="chip-grid cols-2" id="save-game-chips">
+            <div class="choice-chip active" data-val="cds1" onclick="selectSaveGame('cds1', this)">
+              <strong>Conflict: Desert Storm I</strong>
+              <span>ملفات حفظ الجزء الأول</span>
+            </div>
+            <div class="choice-chip" data-val="cds2" onclick="selectSaveGame('cds2', this)">
+              <strong>Conflict: Desert Storm II</strong>
+              <span>ملفات حفظ الجزء الثاني</span>
+            </div>
+          </div>
+
+          <div class="save-input-row">
+            <input type="text" id="backup-label" class="text-input" placeholder="اسم اختياري للنسخة (مثال: قبل المهمة 5 - معركة الدبابات)" />
+            <button class="btn-play" style="padding:10px 22px; font-size:13.5px; border-radius:10px;" onclick="createBackup()">+ حفظ نسخة الآن</button>
+          </div>
+        </div>
+
+        <div class="glass-card" style="flex:1; display:flex; flex-direction:column;">
+          <div class="section-label">
+            <span>النسخ الاحتياطية المحفوظة</span>
+            <button class="mini-btn" onclick="refreshBackups()">تحديث القائمة</button>
+          </div>
+          <div class="backup-list" id="backup-list">
+            <div style="color:var(--muted); font-size:13px; text-align:center; padding:24px;">لا توجد نسخ احتياطية بعد</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. SCREENSHOT GALLERY -->
+      <section id="view-gallery" class="view">
+        <div class="panel-header" style="display:flex; justify-content:space-between; align-items:flex-end;">
+          <div>
+            <h2>معرض لقطات الشاشة (Screenshots)</h2>
+            <p>اضغط <code style="color:var(--gold-bright);">PrintScreen</code> داخل أي جزء لالتقاط صور عالية الجودة تظهر هنا تلقائيًا</p>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="mini-btn gold" onclick="refreshScreenshots()">تحديث المعرض</button>
+            <button class="mini-btn" onclick="callApi('open_screenshots_folder')">فتح المجلد</button>
+          </div>
+        </div>
+
+        <div class="glass-card" style="flex:1;">
+          <div class="gallery-grid" id="gallery-grid">
+            <div style="grid-column:span 3; color:var(--muted); font-size:13.5px; text-align:center; padding:40px;">
+              لا توجد لقطات شاشة بعد — التقط صورًا من داخل اللعبة بزر PrintScreen وستظهر هنا مباشرة!
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5B. MISSION TACTICAL GUIDE (25 MISSIONS) -->
+      <section id="view-guide" class="view">
+        <div class="panel-header">
+          <h2>موسوعة ودليل المهام التكتيكي (25 مهمة)</h2>
+          <p>أهداف كل مهمة وأفضل توزيع للأسلحة والتكتيكات لإنهاء الجزأين بأقل خسائر</p>
+        </div>
+
+        <div class="glass-card" style="padding:14px 18px;">
+          <div style="display:flex; gap:12px; align-items:center;">
+            <div class="chip-grid cols-2" style="flex:1.2;" id="guide-game-chips">
+              <div class="choice-chip active" data-val="cds1" onclick="selectGuideGame('cds1', this)">
+                <strong>الجزء الأول (15 مهمة)</strong>
+              </div>
+              <div class="choice-chip" data-val="cds2" onclick="selectGuideGame('cds2', this)">
+                <strong>الجزء الثاني: بغداد (10 مهام)</strong>
+              </div>
+            </div>
+            <input type="text" id="guide-search" class="text-input" style="flex:1;" placeholder="ابحث عن مهمة أو سلاح (مثال: سكود، قناص، عزيز)..." oninput="renderMissionGuide()" />
+          </div>
+        </div>
+
+        <div class="glass-card" style="flex:1; overflow-y:auto; max-height:390px;" id="guide-list"></div>
+      </section>
+
+      <!-- 6. TOOLS -->
+      <section id="view-tools" class="view">
+        <div class="panel-header">
+          <h2>الأدوات والنظام</h2>
+          <p>تحسينات ذكية للراحة والسرعة ووصول مباشر لأدوات المحرك</p>
+        </div>
+
+        <div class="glass-card">
+          <div class="section-label">
+            <span>الترجمة الفورية بالذكاء الاصطناعي (Live AI Subtitles)</span>
+            <button class="mini-btn gold" onclick="testSubtitles()">تجربة الترجمة الآن</button>
+          </div>
+          <div class="switch-row">
+            <div>
+              <div style="font-size:13.5px; font-weight:800; color:#fff;">تفعيل الترجمة الفورية فوق اللعبة (للجزأين)</div>
+              <div style="font-size:11.5px; color:var(--muted);">يلتقط حوارات الجنود والمهام من صوت اللعبة مباشرة ويعرضها أسفل الشاشة بدون إعاقة التحكم</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="subtitles-toggle" checked onchange="state.subtitles = this.checked; updateSummary(); saveSettings();">
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="chip-grid cols-3" id="sub_mode-chips">
+            <div class="choice-chip active" data-val="both" onclick="pickChip('sub_mode', this); saveSettings();">
+              <strong>إنجليزي + عربي</strong>
+              <span>ثنائي اللغة (موصى به)</span>
+            </div>
+            <div class="choice-chip" data-val="ar" onclick="pickChip('sub_mode', this); saveSettings();">
+              <strong>عربي فقط</strong>
+              <span>ترجمة فورية للعربية</span>
+            </div>
+            <div class="choice-chip" data-val="en" onclick="pickChip('sub_mode', this); saveSettings();">
+              <strong>English Only</strong>
+              <span>نص إنجليزي أصلي</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card">
+          <div class="section-label"><span>تحسينات التشغيل الذكية (Quality of Life)</span></div>
+          <div class="switch-row">
+            <div>
+              <div style="font-size:13.5px; font-weight:800; color:#fff;">النسخ الاحتياطي التلقائي عند الخروج (Auto-Backup)</div>
+              <div style="font-size:11.5px; color:var(--muted);">يحفظ نسخة احتياطية لملفات تقدمك تلقائيًا فور إغلاق اللعبة</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="autobackup-toggle" checked onchange="state.auto_backup = this.checked; saveSettings();">
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="switch-row" style="margin-bottom:0;">
+            <div>
+              <div style="font-size:13.5px; font-weight:800; color:#fff;">تخطي فيديوهات شعارات البداية (Skip Intro Logos)</div>
+              <div style="font-size:11.5px; color:var(--muted);">يعطّل شعارات الشركات المملة (Logo1–5.bik) للدخول السريع مع إبقاء مشاهد القصة</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="skipintro-toggle" checked onchange="state.skip_intro = this.checked; saveSettings();">
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="glass-card">
+          <div class="section-label"><span>أدوات سريعة</span></div>
+          <div class="chip-grid cols-2">
+            <div class="choice-chip" onclick="callApi('open_dgvoodoo')">
+              <strong>فتح لوحة dgVoodoo2</strong>
+              <span>ضبط إعدادات DirectX المتقدمة يدويًا</span>
+            </div>
+            <div class="choice-chip" onclick="callApi('open_music_folder')">
+              <strong>مجلد الموسيقى المخصصة</strong>
+              <span>ضع أي ملف MP3/WAV هنا لتشغيله تلقائيًا في الواجهة</span>
+            </div>
+            <div class="choice-chip" onclick="callApi('open_folder', 'cds1')">
+              <strong>فتح مجلد الجزء الأول</strong>
+              <span>Conflict Desert Storm 1</span>
+            </div>
+            <div class="choice-chip" onclick="callApi('open_folder', 'cds2')">
+              <strong>فتح مجلد الجزء الثاني</strong>
+              <span>Conflict Desert Storm II: Back to Baghdad</span>
+            </div>
+            <div class="choice-chip" style="grid-column: span 2;" onclick="resetDefaults()">
+              <strong>استعادة إعدادات 2026 الموصى بها</strong>
+              <span>2560×1440 • 60 FPS • 4x MSAA • ReShade ON</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card" style="font-size:13px; color:#cbd5e1; line-height:1.8;">
+          <div class="section-label"><span>حول التحديث</span></div>
+          تم تصميم هذه الواجهة لتكون مركز تشغيل عصري للجزأين، بينما تبقى القوائم الداخلية داخل اللعبة مدمجة في أرشيفات المحرك الأصلية (<code style="color:var(--gold-bright);">frontend.dat</code>) وتُعرض الآن بأبعاد شاشة عريضة وجودة محسّنة عبر <strong>dgVoodoo2</strong> و<strong>ReShade</strong>.
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="wn-overlay" class="wn-overlay" onclick="if(event.target===this)closeWhatsNew()">
+    <div class="wn-box">
+      <div class="wn-head"><h2>ما الجديد</h2><div id="wn-sub"></div></div>
+      <div class="wn-body" id="wn-body"></div>
+      <div class="wn-foot"><button onclick="closeWhatsNew()">حسنًا</button></div>
+    </div>
+  </div>
+  <div id="upd-overlay" class="wn-overlay" onclick="if(event.target===this&&!updBusy)closeUpdate()">
+    <div class="wn-box">
+      <div class="wn-head"><h2>التحديثات</h2><div id="upd-sub"></div></div>
+      <div class="wn-body" id="upd-body"></div>
+      <div class="wn-body" style="padding-top:0"><div class="upd-bar" id="upd-bar"><div id="upd-fill"></div></div></div>
+      <div class="wn-foot">
+        <button id="upd-install" onclick="installUpdate()" style="display:none">تحديث الآن</button>
+        <button id="upd-close" class="ghost" onclick="closeUpdate()">إغلاق</button>
+      </div>
+    </div>
+  </div>
+  <div id="toast" class="toast"></div>
+  <div id="lightbox" class="lightbox" onclick="this.classList.remove('open')">
+    <img id="lightbox-img" src="" alt="Screenshot" />
+  </div>
+
+<script src="missions_data.js"></script>
+<script>
+  let guideGame = "cds1";
+
+  function selectGuideGame(which, el) {
+    guideGame = which;
+    el.parentElement.querySelectorAll(".choice-chip").forEach(c => c.classList.remove("active"));
+    el.classList.add("active");
+    renderMissionGuide();
+  }
+
+  function renderMissionGuide() {
+    const box = document.getElementById("guide-list");
+    if (!box || !window.MISSIONS_GUIDE) return;
+    const q = (document.getElementById("guide-search")?.value || "").trim().toLowerCase();
+    const list = (window.MISSIONS_GUIDE[guideGame] || []).filter(m =>
+      !q || m.ar.toLowerCase().includes(q) || m.en.toLowerCase().includes(q) || m.obj.toLowerCase().includes(q) || m.tip.toLowerCase().includes(q)
+    );
+    if (list.length === 0) {
+      box.innerHTML = `<div style="text-align:center; color:var(--muted); padding:26px;">لا توجد مهام مطابقة للبحث</div>`;
+      return;
+    }
+    box.innerHTML = list.map(m => `
+      <div style="background:rgba(255,255,255,0.035); border:1px solid var(--border); border-radius:12px; padding:12px 16px; margin-bottom:10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <strong style="color:var(--gold-bright); font-size:14.5px;">${m.ar}</strong>
+          <span style="font-family:'Rajdhani',sans-serif; font-size:12px; color:var(--muted); background:rgba(255,255,255,0.06); padding:2px 9px; border-radius:6px;">${m.en}</span>
+        </div>
+        <div style="font-size:12.5px; color:#e2e8f0; margin-bottom:5px;"><strong>الأهداف:</strong> ${m.obj}</div>
+        <div style="font-size:12.5px; color:#93c5fd;"><strong>نصيحة تكتيكية:</strong> ${m.tip}</div>
+      </div>
+    `).join("");
+  }
+  const GAMES = {
+    cds1: {
+      kicker: "PIVOTAL GAMES • 2002 CLASSIC REMASTERED",
+      title: "Conflict: Desert Storm",
+      desc: "قُد فرقة القوات الخاصة المكوّنة من 4 جنود في 15 مهمة تكتيكية خلف خطوط العدو. محدّثة لعام 2026 بدقة 2K عريضة، تنعيم حواف MSAA، شيدرات ReShade، وتثبيت 60 إطارًا لفيزياء مثالية.",
+      api: "Direct3D 8 → DirectX 11"
+    },
+    cds2: {
+      kicker: "PIVOTAL GAMES • 2003 SEQUEL REMASTERED",
+      title: "Conflict: Desert Storm II",
+      desc: "العودة إلى بغداد بمهام حضرية وصحراوية أضخم، أسلحة مطوّرة، وتكتيكات فرقة متقدمة. محدّثة لعام 2026 عبر محوّل DirectX 11 مع تنعيم حواف وشيدرات إضاءة حديثة.",
+      api: "Direct3D 9 → DirectX 11"
+    },
+    remake3d: {
+      kicker: "BUILT FROM SCRATCH • 2026 3D ENGINE REMAKE",
+      title: "Desert Storm: 2026 Remake",
+      desc: "إعادة بناء حديثة ثلاثية الأبعاد للمهمة الأولى (عملية سيف الصحراء) بمحرك WebGL2 PBR: كثبان صحراوية، ظلال ديناميكية، فرقة من 4 جنود بأوامر تكتيكية، قناص بمنظار 4x، زرع C4، وترجمة عربية وإنجليزية مدمجة.",
+      api: "WebGL2 PBR • 60+ FPS"
+    }
+  };
+
+  const state = {
+    game: "cds1",
+    res: "2560x1440",
+    fps: "60",
+    msaa: "4x",
+    reshade: true,
+    hd_fmv: true,
+    mxao: true,
+    preset: "balanced",
+    auto_backup: true,
+    skip_intro: true,
+    subtitles: true,
+    sub_mode: "both",
+    playtime: { cds1: 0, cds2: 0 }
+  };
+
+  function formatPlaytime(sec) {
+    const mins = Math.floor((sec || 0) / 60);
+    if (mins < 60) return `${mins} دقيقة`;
+    const h = Math.floor(mins / 60);
+    const m = mins % 60;
+    return `${h} س ${m} د`;
+  }
+
+  function renderPlaytime() {
+    const pt = state.playtime || { cds1: 0, cds2: 0 };
+    document.getElementById("pt-cds1").textContent = `2002 • D3D8 → DX11 • وقت اللعب: ${formatPlaytime(pt.cds1)}`;
+    document.getElementById("pt-cds2").textContent = `Back to Baghdad • D3D9 → DX11 • وقت اللعب: ${formatPlaytime(pt.cds2)}`;
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => t.classList.remove("show"), 3200);
+  }
+
+  function switchTab(id, btn) {
+    document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+    document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+    document.getElementById("view-" + id).classList.add("active");
+    if (btn) btn.classList.add("active");
+  }
+
+  function selectGame(g) {
+    state.game = g;
+    const info = GAMES[g];
+    document.getElementById("hero-kicker").textContent = info.kicker;
+    document.getElementById("hero-title").textContent = info.title;
+    document.getElementById("hero-desc").textContent = info.desc;
+    document.getElementById("badge-api").textContent = info.api;
+
+    document.getElementById("card-cds1").classList.toggle("selected", g === "cds1");
+    document.getElementById("card-cds2").classList.toggle("selected", g === "cds2");
+
+    document.getElementById("bg-cds1").className = "bg-layer " + (g === "cds1" ? "active" : "inactive");
+    document.getElementById("bg-cds2").className = "bg-layer " + (g === "cds2" ? "active" : "inactive");
+  }
+
+  function pickChip(group, el) {
+    el.parentElement.querySelectorAll(".choice-chip").forEach(c => c.classList.remove("active"));
+    el.classList.add("active");
+    state[group] = el.dataset.val;
+    updateSummary();
+  }
+
+  function updateSummary() {
+    document.getElementById("badge-res").textContent = state.res.replace("x", "×");
+    document.getElementById("badge-fps").textContent = state.fps + " FPS Physics Lock";
+    const subBadge = document.getElementById("badge-sub");
+    if (subBadge) {
+      subBadge.textContent = state.subtitles ? `Subtitles: ${state.sub_mode.toUpperCase()}` : "Subtitles: OFF";
+      subBadge.style.opacity = state.subtitles ? "1" : "0.45";
+    }
+    document.getElementById("sidebar-summary").textContent =
+      `${state.res.replace("x","×")} • ${state.fps} FPS • ReShade ${state.reshade ? "ON" : "OFF"}`;
+  }
+
+  async function testSubtitles() {
+    const res = await callApi("test_subtitles", state.sub_mode);
+    if (res && res.msg) showToast(res.msg);
+  }
+
+  async function callApi(fn, ...args) {
+    if (window.pywebview && window.pywebview.api && window.pywebview.api[fn]) {
+      return await window.pywebview.api[fn](...args);
+    }
+    return { ok: false, msg: "API غير متصل" };
+  }
+
+  async function saveSettings() {
+    const res = await callApi("apply_settings", state);
+    if (res && res.ok) showToast(res.msg || "تم حفظ إعدادات 2026 بنجاح!");
+    else showToast("تعذر الحفظ: " + (res ? res.msg : ""));
+  }
+
+  async function launchSelectedGame() {
+    showToast("جاري تجهيز وتشغيل " + GAMES[state.game].title + "...");
+    const res = await callApi("launch_game", state);
+    if (res && !res.ok) showToast("خطأ: " + res.msg);
+  }
+
+  async function refreshLan() {
+    const info = await callApi("get_lan_info");
+    if (!info) return;
+    document.getElementById("lan-myip").textContent = (info.ips && info.ips.length) ? info.ips[0] : "غير متصل بشبكة";
+    document.getElementById("lan-fw").textContent = info.firewall ? "مفتوح ✓" : "يحتاج تفعيل";
+    const n = document.getElementById("lan-name"), h = document.getElementById("lan-host");
+    if (!n.value) n.value = info.name || "";
+    if (!h.value) h.value = info.host_ip || "";
+    const s = await callApi("get_stream_info");
+    if (s && s.installed !== undefined) {
+      document.getElementById("st-sun").textContent = !s.installed ? "غير مثبت" : (s.running ? "يعمل ✓" : "متوقف");
+      document.getElementById("st-vigem").textContent = s.vigem ? "مثبت ✓" : "غير مثبت";
+    }
+  }
+
+  async function lanSave() {
+    const res = await callApi("setup_lan", document.getElementById("lan-name").value, document.getElementById("lan-host").value);
+    if (res) showToast(res.ok ? res.msg : "خطأ: " + res.msg);
+    setTimeout(refreshLan, 4000);
+    return res && res.ok;
+  }
+
+  async function lanStart() {
+    if (!(await lanSave())) return;
+    if (state.game !== "cds1") selectGame("cds1");
+    launchSelectedGame();
+  }
+
+  async function applyControlScheme(mode) {
+    document.getElementById("ctrl-modern").classList.toggle("active", mode === "modern");
+    document.getElementById("ctrl-classic").classList.toggle("active", mode === "classic");
+    const res = await callApi("set_controls", mode);
+    if (res && res.ok) showToast(res.msg);
+  }
+
+  async function resetDefaults() {
+    state.res = "2560x1440";
+    state.fps = "60";
+    state.msaa = "appdriven";
+    state.reshade = true;
+    state.mxao = true;
+    state.preset = "ultra";
+    state.auto_backup = true;
+    state.skip_intro = true;
+    document.getElementById("reshade-toggle").checked = true;
+    document.getElementById("mxao-toggle").checked = true;
+    document.getElementById("autobackup-toggle").checked = true;
+    document.getElementById("skipintro-toggle").checked = true;
+    ["res", "fps", "msaa", "preset"].forEach(g => {
+      document.querySelectorAll(`#${g}-chips .choice-chip`).forEach(c => {
+        c.classList.toggle("active", c.dataset.val === state[g]);
+      });
+    });
+    updateSummary();
+    await saveSettings();
+  }
+
+  async function refreshScreenshots() {
+    const res = await callApi("list_screenshots");
+    const grid = document.getElementById("gallery-grid");
+    if (!res || !res.ok || !res.items || res.items.length === 0) {
+      grid.innerHTML = `<div style="grid-column:span 3; color:var(--muted); font-size:13.5px; text-align:center; padding:40px;">لا توجد لقطات شاشة بعد — التقط صورًا من داخل اللعبة بزر PrintScreen وستظهر هنا مباشرة!</div>`;
+      return;
+    }
+    grid.innerHTML = res.items.map(item => `
+      <div class="shot-card">
+        <img class="shot-thumb" src="${item.url}" onclick="openLightbox('${item.url}')" />
+        <div class="shot-meta">
+          <span>${item.date}</span>
+          <button class="mini-btn danger" style="padding:3px 8px; font-size:11px;" onclick="deleteScreenshot('${item.file}')">حذف</button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  function openLightbox(url) {
+    document.getElementById("lightbox-img").src = url;
+    document.getElementById("lightbox").classList.add("open");
+  }
+
+  async function deleteScreenshot(fname) {
+    const res = await callApi("delete_screenshot", fname);
+    if (res && res.msg) showToast(res.msg);
+    refreshScreenshots();
+  }
+
+  // ---- Version + "What's New" ----
+  let whatsNew = null;
+  function escHtml(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]); }
+  function openWhatsNew() {
+    if (!whatsNew) return;
+    document.getElementById("wn-sub").textContent = `الإصدار ${whatsNew.version}`;
+    document.getElementById("wn-body").innerHTML = whatsNew.entries.map((e, i) => `
+      <div class="wn-rel${i ? " old" : ""}">
+        <h3>الإصدار <bdi>${escHtml(e.version)}</bdi> <span dir="ltr">${escHtml(e.date || "")}</span></h3>
+        <ul>${[].concat(e.notes || []).map(n => `<li>${escHtml(n)}</li>`).join("")}</ul>
+      </div>`).join("");
+    document.getElementById("wn-overlay").classList.add("show");
+  }
+  function closeWhatsNew() {
+    document.getElementById("wn-overlay").classList.remove("show");
+    callApi("mark_whats_new_seen");
+  }
+  async function initWhatsNew() {
+    const r = await callApi("get_whats_new");
+    if (!r || !r.ok) return;
+    whatsNew = r;
+    const chip = document.getElementById("version-chip");
+    chip.textContent = `v${r.version}`;
+    chip.style.display = "inline-block";
+    if (r.show) openWhatsNew();
+  }
+
+  // ---- Updates (GitHub releases) ----
+  let updInfo = null, updBusy = false;
+  async function checkUpdate(quiet) {
+    const r = await callApi("check_update");
+    updInfo = r;
+    const chip = document.getElementById("update-chip");
+    if (r && r.ok && r.available) { chip.textContent = "تحديث جديد!"; chip.classList.add("new"); }
+    return r;
+  }
+  function renderUpdate(r) {
+    const body = document.getElementById("upd-body"), btn = document.getElementById("upd-install");
+    document.getElementById("upd-sub").textContent = r && r.local ? `إصدارك الحالي: ${r.local}` : "";
+    if (!r || !r.ok) { body.innerHTML = `<div>${escHtml((r && r.msg) || "تعذّر التحقق من التحديثات.")}</div>`; btn.style.display = "none"; return; }
+    if (!r.available) { body.innerHTML = `<div>${escHtml(r.msg)}</div>`; btn.style.display = "none"; return; }
+    body.innerHTML = `<div class="wn-rel"><h3>الإصدار الجديد <bdi>${escHtml(r.version)}</bdi> <span>${r.size_mb} MB</span></h3>
+      <ul>${(r.notes || []).map(n => `<li>${escHtml(n)}</li>`).join("")}</ul></div>
+      <div style="color:var(--muted);font-size:13px">يحدّث أداة التشغيل والإعدادات فقط؛ ملفات اللعبة وحفظك لا تتغير.</div>`;
+    btn.style.display = "inline-block"; btn.disabled = false;
+  }
+  async function openUpdate() {
+    document.getElementById("upd-overlay").classList.add("show");
+    document.getElementById("upd-body").textContent = "جارٍ التحقق من وجود إصدار جديد...";
+    document.getElementById("upd-install").style.display = "none";
+    renderUpdate(await checkUpdate());
+  }
+  function closeUpdate() { document.getElementById("upd-overlay").classList.remove("show"); }
+  async function installUpdate() {
+    updBusy = true;
+    const btn = document.getElementById("upd-install"), bar = document.getElementById("upd-bar"), fill = document.getElementById("upd-fill");
+    btn.disabled = true; document.getElementById("upd-close").disabled = true; bar.style.display = "block";
+    const timer = setInterval(async () => {
+      const p = await callApi("get_update_progress");
+      if (p && p.total) fill.style.width = `${Math.min(100, 100 * p.done / p.total)}%`;
+      if (p && p.stage === "extract") document.getElementById("upd-body").textContent = "جارٍ فك الملفات...";
+    }, 400);
+    document.getElementById("upd-body").textContent = "جارٍ تنزيل التحديث...";
+    const r = await callApi("install_update");
+    clearInterval(timer);
+    document.getElementById("upd-body").textContent = r && r.msg ? r.msg : "";
+    if (!r || !r.ok) { updBusy = false; btn.disabled = false; document.getElementById("upd-close").disabled = false; bar.style.display = "none"; }
+    else fill.style.width = "100%";
+  }
+
+  // Load saved state from Python backend on ready
+  window.addEventListener("pywebviewready", async () => {
+    initWhatsNew();
+    setTimeout(() => checkUpdate(true), 2500);  // silent check: the chip turns green if a new version exists
+    const cfg = await callApi("get_state");
+    if (cfg && cfg.ok) {
+      Object.assign(state, cfg.state);
+      document.getElementById("reshade-toggle").checked = !!state.reshade;
+      document.getElementById("hdfmv-toggle").checked = state.hd_fmv !== false;
+      document.getElementById("mxao-toggle").checked = state.mxao !== false;
+      document.getElementById("autobackup-toggle").checked = state.auto_backup !== false;
+      document.getElementById("skipintro-toggle").checked = state.skip_intro !== false;
+      document.getElementById("subtitles-toggle").checked = state.subtitles !== false;
+      ["res", "fps", "msaa", "preset", "sub_mode"].forEach(g => {
+        document.querySelectorAll(`#${g}-chips .choice-chip`).forEach(c => {
+          c.classList.toggle("active", c.dataset.val === state[g]);
+        });
+      });
+      updateSummary();
+      renderPlaytime();
+    }
+    const mRes = await callApi("get_custom_music");
+    if (mRes && mRes.ok && mRes.tracks && mRes.tracks.length > 0) {
+      customTrack = mRes.tracks[0];
+      document.getElementById("music-track-name").textContent = customTrack.name.replace(/\.[^.]+$/, "");
+    }
+    refreshBackups();
+    refreshScreenshots();
+    // Periodically refresh playtime when returning from a game session
+    setInterval(async () => {
+      const c = await callApi("get_state");
+      if (c && c.ok && c.state && c.state.playtime) {
+        state.playtime = c.state.playtime;
+        renderPlaytime();
+      }
+    }, 15000);
+  });
+
+  // ===== SAVE GAMES MANAGER =====
+  let saveGameTarget = "cds1";
+
+  function selectSaveGame(which, el) {
+    saveGameTarget = which;
+    el.parentElement.querySelectorAll(".choice-chip").forEach(c => c.classList.remove("active"));
+    el.classList.add("active");
+    refreshBackups();
+  }
+
+  async function refreshBackups() {
+    const res = await callApi("list_backups", saveGameTarget);
+    if (!res || !res.ok) return;
+    const badge = document.getElementById("live-save-badge");
+    badge.textContent = res.live_count > 0
+      ? `تم رصد ${res.live_count} ملف حفظ نشط`
+      : "لا توجد ملفات حفظ نشطة بعد (ابدأ اللعب أولًا)";
+
+    const list = document.getElementById("backup-list");
+    if (!res.backups || res.backups.length === 0) {
+      list.innerHTML = `<div style="color:var(--muted); font-size:13px; text-align:center; padding:24px;">لا توجد نسخ احتياطية محفوظة لهذه اللعبة بعد</div>`;
+      return;
+    }
+    list.innerHTML = res.backups.map(b => `
+      <div class="backup-row">
+        <div>
+          <div style="font-weight:800; color:#fff;">${b.label}</div>
+          <div style="font-size:11.5px; color:var(--muted);">${b.date} • ${b.size_kb} KB</div>
+        </div>
+        <div class="backup-actions">
+          <button class="mini-btn gold" onclick="restoreBackup('${b.file}')">استعادة</button>
+          <button class="mini-btn danger" onclick="deleteBackup('${b.file}')">حذف</button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  async function createBackup() {
+    const labelEl = document.getElementById("backup-label");
+    const res = await callApi("backup_saves", saveGameTarget, labelEl.value);
+    if (res && res.ok) {
+      labelEl.value = "";
+      showToast(res.msg);
+      refreshBackups();
+    } else if (res) {
+      showToast(res.msg);
+    }
+  }
+
+  async function restoreBackup(fname) {
+    const res = await callApi("restore_backup", saveGameTarget, fname);
+    if (res && res.msg) showToast(res.msg);
+    refreshBackups();
+  }
+
+  async function deleteBackup(fname) {
+    const res = await callApi("delete_backup", saveGameTarget, fname);
+    if (res && res.msg) showToast(res.msg);
+    refreshBackups();
+  }
+
+  // ===== AMBIENT TACTICAL MUSIC & SFX ENGINE =====
+  let audioCtx = null;
+  let masterGain = null;
+  let musicPlaying = false;
+  let customTrack = null;
+  let htmlAudio = null;
+  let synthTimer = null;
+  let activeNodes = [];
+
+  function initAudioCtx() {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = (document.getElementById("music-vol").value / 100) * 0.45;
+      masterGain.connect(audioCtx.destination);
+    }
+    if (audioCtx.state === "suspended") audioCtx.resume();
+  }
+
+  function startDesertSynth() {
+    initAudioCtx();
+    // Deep desert Phrygian drone (D2 + A2 + Eb3 subtle shimmer)
+    const freqs = [73.42, 110.0, 146.83];
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.value = 340;
+    filter.connect(masterGain);
+
+    freqs.forEach((f, idx) => {
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = idx === 0 ? "sawtooth" : "triangle";
+      osc.frequency.value = f;
+      g.gain.value = idx === 0 ? 0.16 : 0.10;
+      osc.connect(g);
+      g.connect(filter);
+      osc.start();
+      activeNodes.push(osc, g);
+    });
+
+    // Subtle desert wind noise
+    const bufSize = audioCtx.sampleRate * 2;
+    const noiseBuf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+    const data = noiseBuf.getChannelData(0);
+    for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * 0.5;
+    const wind = audioCtx.createBufferSource();
+    wind.buffer = noiseBuf;
+    wind.loop = true;
+    const windFilter = audioCtx.createBiquadFilter();
+    windFilter.type = "bandpass";
+    windFilter.frequency.value = 420;
+    windFilter.Q.value = 2.2;
+    const windGain = audioCtx.createGain();
+    windGain.gain.value = 0.06;
+    wind.connect(windFilter);
+    windFilter.connect(windGain);
+    windGain.connect(masterGain);
+    wind.start();
+    activeNodes.push(wind, windFilter, windGain, filter);
+
+    // Occasional distant Middle-Eastern tactical melody notes (D Hijaz scale)
+    const scale = [293.66, 311.13, 369.99, 392.00, 440.00, 466.16, 587.33];
+    synthTimer = setInterval(() => {
+      if (!musicPlaying || !audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.value = scale[Math.floor(Math.random() * scale.length)];
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.exponentialRampToValueAtTime(0.08, now + 0.6);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 3.4);
+      osc.connect(g);
+      g.connect(masterGain);
+      osc.start(now);
+      osc.stop(now + 3.5);
+    }, 3200);
+  }
+
+  function stopDesertSynth() {
+    clearInterval(synthTimer);
+    activeNodes.forEach(n => { try { if (n.stop) n.stop(); n.disconnect(); } catch(e) {} });
+    activeNodes = [];
+  }
+
+  function toggleMusic() {
+    musicPlaying = !musicPlaying;
+    const icon = document.getElementById("music-icon");
+    const status = document.getElementById("music-status-txt");
+    const eq = document.getElementById("eq-bars");
+
+    if (musicPlaying) {
+      icon.innerHTML = `<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>`;
+      status.textContent = customTrack ? "موسيقى مخصصة • قيد التشغيل" : "موسيقى الواجهة • قيد التشغيل";
+      eq.classList.add("playing");
+      if (customTrack) {
+        if (!htmlAudio) {
+          htmlAudio = new Audio(customTrack.url);
+          htmlAudio.loop = true;
+        }
+        htmlAudio.volume = document.getElementById("music-vol").value / 100;
+        htmlAudio.play().catch(() => startDesertSynth());
+      } else {
+        startDesertSynth();
+      }
+    } else {
+      icon.innerHTML = `<polygon points="6 3 20 12 6 21 6 3"/>`;
+      status.textContent = "موسيقى الواجهة • متوقفة";
+      eq.classList.remove("playing");
+      if (htmlAudio) htmlAudio.pause();
+      stopDesertSynth();
+    }
+  }
+
+  function setMusicVolume(val) {
+    const v = val / 100;
+    if (htmlAudio) htmlAudio.volume = v;
+    if (masterGain && audioCtx) masterGain.gain.setTargetAtTime(v * 0.45, audioCtx.currentTime, 0.05);
+  }
+
+  // Subtle tactical UI click feedback
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("button, .choice-chip, .game-card")) {
+      try {
+        initAudioCtx();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(180, now + 0.045);
+        g.gain.setValueAtTime(0.05, now);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.05);
+        osc.connect(g);
+        g.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.055);
+      } catch (err) {}
+    }
+  });
+
+  // Subtle Floating Desert Dust / Embers Canvas
+  const canvas = document.getElementById("dust-canvas");
+  const ctx = canvas.getContext("2d");
+  let particles = [];
+  function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  window.addEventListener("resize", resizeCanvas);
+  resizeCanvas();
+
+  for (let i = 0; i < 42; i++) {
+    particles.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: Math.random() * 2 + 0.6,
+      vx: (Math.random() - 0.35) * 0.45,
+      vy: -Math.random() * 0.35 - 0.08,
+      a: Math.random() * 0.55 + 0.15
+    });
+  }
+
+  function animateDust() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (const p of particles) {
+      p.x += p.vx;
+      p.y += p.vy;
+      if (p.y < -10) { p.y = canvas.height + 10; p.x = Math.random() * canvas.width; }
+      if (p.x > canvas.width + 10) p.x = -10;
+      if (p.x < -10) p.x = canvas.width + 10;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(245, 198, 105, ${p.a})`;
+      ctx.fill();
+    }
+    requestAnimationFrame(animateDust);
+  }
+  animateDust();
+</script>
+</body>
+</html>

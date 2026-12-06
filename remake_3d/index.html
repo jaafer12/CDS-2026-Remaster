@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Conflict: Desert Storm — 2026 3D Remake (Mission 1)</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+  body {
+    overflow: hidden;
+    background: #0a0c10;
+    font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+    color: #f8fafc;
+  }
+  canvas { display: block; }
+
+  /* Crosshair & Hitmarker */
+  #crosshair {
+    position: fixed;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 26px; height: 26px;
+    pointer-events: none;
+    z-index: 10;
+  }
+  #crosshair::before, #crosshair::after {
+    content: "";
+    position: absolute;
+    background: rgba(255, 255, 255, 0.85);
+    box-shadow: 0 0 4px rgba(0,0,0,0.8);
+  }
+  #crosshair::before { top: 12px; left: 0; width: 26px; height: 2px; }
+  #crosshair::after  { left: 12px; top: 0; width: 2px; height: 26px; }
+
+  #hitmarker {
+    position: fixed;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%) rotate(45deg);
+    width: 24px; height: 24px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.08s;
+    z-index: 11;
+  }
+  #hitmarker.show { opacity: 1; }
+  #hitmarker::before, #hitmarker::after {
+    content: "";
+    position: absolute;
+    background: #ff4d4d;
+  }
+  #hitmarker::before { top: 11px; left: 0; width: 24px; height: 2.5px; }
+  #hitmarker::after  { left: 11px; top: 0; width: 2.5px; height: 24px; }
+
+  /* Sniper Scope Overlay */
+  #sniper-scope {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 12;
+    opacity: 0;
+    transition: opacity 0.14s ease;
+    background: radial-gradient(circle at center, transparent 29%, rgba(5, 7, 10, 0.96) 31%);
+  }
+  #sniper-scope.show { opacity: 1; }
+  #sniper-scope::before, #sniper-scope::after {
+    content: "";
+    position: absolute;
+    background: rgba(235, 181, 78, 0.75);
+  }
+  #sniper-scope::before { top: 50%; left: 20%; right: 20%; height: 1px; }
+  #sniper-scope::after  { left: 50%; top: 12%; bottom: 12%; width: 1px; }
+
+  /* Damage Red Vignette */
+  #dmg-vignette {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 13;
+    opacity: 0;
+    transition: opacity 0.2s;
+    box-shadow: inset 0 0 110px 35px rgba(220, 38, 38, 0.75);
+  }
+  #dmg-vignette.show { opacity: 1; }
+
+  /* Top Objective Banner */
+  #hud-top {
+    position: fixed;
+    top: 16px; left: 50%;
+    transform: translateX(-50%);
+    z-index: 15;
+    background: rgba(12, 16, 22, 0.78);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(235, 181, 78, 0.48);
+    border-radius: 12px;
+    padding: 8px 24px;
+    text-align: center;
+    pointer-events: none;
+  }
+  #hud-objective {
+    font-size: 14.5px;
+    font-weight: 800;
+    color: #ffd275;
+  }
+  #hud-order {
+    font-size: 11.5px;
+    color: #cbd5e1;
+    margin-top: 2px;
+  }
+
+  /* Mini-Radar (Top Left) */
+  #radar-wrap {
+    position: fixed;
+    top: 16px; left: 18px;
+    z-index: 15;
+    width: 144px; height: 144px;
+    border-radius: 50%;
+    background: rgba(10, 14, 20, 0.8);
+    border: 2px solid rgba(235, 181, 78, 0.55);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.55);
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  /* Squad Status Cards (Bottom Right) */
+  #squad-hud {
+    position: fixed;
+    bottom: 20px; right: 20px;
+    z-index: 15;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    width: 220px;
+    pointer-events: none;
+  }
+  .sq-card {
+    background: rgba(12, 16, 22, 0.76);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 10px;
+    padding: 7px 12px;
+    transition: all 0.2s;
+  }
+  .sq-card.active {
+    border-color: #ebb54e;
+    background: rgba(235, 181, 78, 0.18);
+    transform: translateX(-6px);
+  }
+  .sq-card.dead { opacity: 0.4; }
+  .sq-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 800;
+  }
+  .sq-hp-bar {
+    height: 5px;
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 4px;
+    margin-top: 5px;
+    overflow: hidden;
+  }
+  .sq-hp-fill {
+    height: 100%;
+    width: 100%;
+    background: #34d399;
+    transition: width 0.2s;
+  }
+
+  /* Weapon & Ammo HUD (Bottom Left) */
+  #weapon-hud {
+    position: fixed;
+    bottom: 20px; left: 20px;
+    z-index: 15;
+    background: rgba(12, 16, 22, 0.78);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 14px;
+    padding: 12px 18px;
+    min-width: 225px;
+    pointer-events: none;
+  }
+  #hud-weapon {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: #ebb54e;
+  }
+  #hud-ammo {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.05;
+    color: #fff;
+  }
+  #hud-gear {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 12px;
+    color: #94a3b8;
+    margin-top: 4px;
+  }
+
+  /* Context Interact Prompt */
+  #interact-prompt {
+    position: fixed;
+    top: 62%; left: 50%;
+    transform: translateX(-50%);
+    z-index: 16;
+    background: rgba(235, 181, 78, 0.92);
+    color: #0b0e13;
+    font-size: 14px;
+    font-weight: 900;
+    padding: 8px 20px;
+    border-radius: 10px;
+    opacity: 0;
+    transition: opacity 0.18s;
+    pointer-events: none;
+  }
+  #interact-prompt.show { opacity: 1; }
+
+  /* Bilingual Radio Subtitles (Bottom Center) */
+  #radio-box {
+    position: fixed;
+    bottom: 22px; left: 50%;
+    transform: translateX(-50%);
+    z-index: 16;
+    background: rgba(10, 13, 18, 0.85);
+    border: 1px solid rgba(235, 181, 78, 0.45);
+    border-radius: 12px;
+    padding: 10px 22px;
+    max-width: 540px;
+    text-align: center;
+    opacity: 0;
+    transition: opacity 0.25s;
+    pointer-events: none;
+  }
+  #radio-box.show { opacity: 1; }
+  #radio-en { font-size: 12.5px; color: #cbd5e1; font-family: 'Segoe UI', sans-serif; }
+  #radio-ar { font-size: 16.5px; font-weight: 800; color: #ffd98a; margin-top: 2px; }
+
+  /* Briefing & End Overlays */
+  .modal-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: rgba(8, 10, 14, 0.88);
+    backdrop-filter: blur(14px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-card {
+    background: rgba(18, 22, 30, 0.94);
+    border: 1px solid rgba(235, 181, 78, 0.5);
+    border-radius: 20px;
+    padding: 32px 38px;
+    max-width: 640px;
+    width: 92%;
+    text-align: center;
+    box-shadow: 0 24px 65px rgba(0, 0, 0, 0.75);
+  }
+  .modal-tag {
+    font-family: 'Rajdhani', sans-serif;
+    letter-spacing: 3px;
+    font-size: 12.5px;
+    color: #ebb54e;
+    font-weight: 700;
+  }
+  .modal-card h1 {
+    font-size: 32px;
+    font-weight: 900;
+    margin: 6px 0 12px;
+  }
+  .modal-card p {
+    font-size: 14.5px;
+    color: #cbd5e1;
+    line-height: 1.8;
+    margin-bottom: 18px;
+  }
+  .ctrl-pills {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 24px;
+    font-size: 12px;
+  }
+  .ctrl-pills span {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    padding: 5px 11px;
+    border-radius: 8px;
+    color: #e2e8f0;
+  }
+  .btn-gold {
+    padding: 14px 40px;
+    border-radius: 12px;
+    border: none;
+    background: linear-gradient(135deg, #f3c461, #d99526);
+    color: #0b0e13;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 10px 30px rgba(235, 181, 78, 0.35);
+    transition: transform 0.2s;
+  }
+  .btn-gold:hover { transform: scale(1.03); }
+
+  #end-overlay { display: none; }
+  #end-overlay.show { display: flex; }
+
+  #pause-hint {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    background: rgba(8, 10, 14, 0.45);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: 800;
+    color: #ffd275;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+
+  <div id="crosshair"></div>
+  <div id="hitmarker"></div>
+  <div id="sniper-scope"></div>
+  <div id="dmg-vignette"></div>
+
+  <div id="hud-top">
+    <div id="hud-objective">الهدف 1: دمّر رادار الاتصالات في المعسكر ألفا</div>
+    <div id="hud-order">الأمر: اتبعني (F) | أطلق النار بحرية (G)</div>
+  </div>
+
+  <div id="radar-wrap">
+    <canvas id="radar-canvas" width="144" height="144"></canvas>
+  </div>
+
+  <div id="squad-hud">
+    <div class="sq-card active" id="sq-0"><div class="sq-row"><span>[1] BRADLEY</span><span>M16A2</span></div><div class="sq-hp-bar"><div class="sq-hp-fill"></div></div></div>
+    <div class="sq-card" id="sq-1"><div class="sq-row"><span>[2] FOLEY</span><span>M24 SNIPER</span></div><div class="sq-hp-bar"><div class="sq-hp-fill"></div></div></div>
+    <div class="sq-card" id="sq-2"><div class="sq-row"><span>[3] CONNORS</span><span>M249 SAW</span></div><div class="sq-hp-bar"><div class="sq-hp-fill"></div></div></div>
+    <div class="sq-card" id="sq-3"><div class="sq-row"><span>[4] JONES</span><span>MP5SD</span></div><div class="sq-hp-bar"><div class="sq-hp-fill"></div></div></div>
+  </div>
+
+  <div id="weapon-hud">
+    <div id="hud-weapon">M16A2</div>
+    <div id="hud-ammo">30 / ∞</div>
+    <div id="hud-gear">C4: 2 • MEDKITS: 4 • STAND</div>
+  </div>
+
+  <div id="interact-prompt"></div>
+
+  <div id="radio-box">
+    <div id="radio-en"></div>
+    <div id="radio-ar"></div>
+  </div>
+
+  <div id="pause-hint">انقر بالماوس للعودة إلى القتال (Click to Resume)</div>
+
+  <!-- Mission 1 Briefing Screen -->
+  <div id="briefing-overlay" class="modal-screen">
+    <div class="modal-card">
+      <div class="modal-tag">CONFLICT: DESERT STORM • 2026 3D REMAKE</div>
+      <h1>المهمة 1: عملية سيف الصحراء</h1>
+      <p>
+        اخترقت فرقتك الحدود الصحراوية خلف خطوط العدو. مهمتك:
+        <strong>1)</strong> اقتحام المعسكر ألفا وتفجير <strong>رادار الاتصالات</strong> بعبوة C4،
+        <strong>2)</strong> تفجير <strong>الجسر والدبابة المعادية</strong>،
+        <strong>3)</strong> الانسحاب إلى <strong>نقطة الإخلاء الخضراء (LZ Bravo)</strong>.
+      </p>
+      <div class="ctrl-pills">
+        <span><strong>WASD</strong> حركة</span>
+        <span><strong>Shift</strong> ركض</span>
+        <span><strong>C</strong> انحناء</span>
+        <span><strong>LMB / RMB</strong> إطلاق / تصويب 4x</span>
+        <span><strong>1-4</strong> تبديل الجندي</span>
+        <span><strong>F / H / G</strong> أوامر الفرقة</span>
+        <span><strong>E</strong> زرع C4 / إسعاف</span>
+        <span><strong>R</strong> تلقيم</span>
+      </div>
+      <button id="btn-start-mission" class="btn-gold">▶ بدء المهمة (DEPLOY SQUAD)</button>
+    </div>
+  </div>
+
+  <!-- Mission End Screen -->
+  <div id="end-overlay" class="modal-screen">
+    <div class="modal-card">
+      <div class="modal-tag">AFTER ACTION REPORT</div>
+      <h1 id="end-title">اكتملت المهمة!</h1>
+      <p id="end-stats"></p>
+      <button class="btn-gold" onclick="location.reload()">إعادة المهمة (PLAY AGAIN)</button>
+    </div>
+  </div>
+
+  <script src="lib/three.min.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/world.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+# The games themselves (copyrighted, ~3 GB) never go in the repo.
+/Conflict.Desert.Storm.the two part.(1+2).pc/
+
+# Build output
+/installer/build/
+/installer/Output/
+__pycache__/
+
+# Player data and per-machine settings
+/launcher_assets/save_backups/
+/launcher_assets/screenshots/
+/launcher_assets/music/
+/launcher_assets/safe_mode_backup_*/
+/launcher_assets/launcher_config.json
+/launcher_assets/*.done
+
+# fmv_work: keep the scripts, not game-derived data (videos, dumps, patched game files)
+/fmv_work/*
+!/fmv_work/*.py
