@@ -32,7 +32,8 @@ SolidCompression=no
 LZMANumBlockThreads=4
 ; The game is ~2.3 GB; one setup exe cannot hold that, so data goes into setup-N.bin files next to it.
 DiskSpanning=yes
-DiskSliceSize=max
+; Under 2 GB per file so each .bin can be a GitHub release attachment.
+DiskSliceSize=1900000000
 CloseApplications=yes
 RestartApplications=no
 
