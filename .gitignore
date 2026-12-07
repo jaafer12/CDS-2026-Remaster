@@ -17,3 +17,4 @@ __pycache__/
 # fmv_work: keep the scripts, not game-derived data (videos, dumps, patched game files)
 /fmv_work/*
 !/fmv_work/*.py
+/installer/private_repo.txt

@@ -9,14 +9,41 @@
 #   -Publish    also make CDS_2026_Update.zip (launcher + tools, no game files) and publish it as a
 #               GitHub release; installed launchers find it with their "Updates" button
 #   -NoInstaller skip the full setup (use with -Publish for a quick launcher-only update)
-param([switch]$Minor, [switch]$NoBump, [switch]$Publish, [switch]$NoInstaller)
+#   -PublishInstaller  upload the full setup (exe + bin pieces) as a release of the private repo
+#               named in installer\private_repo.txt (not in git) or $env:CDS_PRIVATE_REPO
+#
+# Only the newest version is kept: after a publish the older releases (and their tags) are
+# deleted, and so are older setups in installer\Output. Every published file must be under
+# $maxFile bytes so it can also be posted on Telegram (2 GB limit); the setup is split into
+# 1.9 GB pieces by DiskSliceSize in cds_setup.iss.
+param([switch]$Minor, [switch]$NoBump, [switch]$Publish, [switch]$NoInstaller, [switch]$PublishInstaller)
 $repo = 'jaafer12/CDS-2026-Remaster'
+$maxFile = 2000000000
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
 $inst = Join-Path $root 'installer'
 $wnPath = Join-Path $root 'whats_new.json'
 $notesPath = Join-Path $inst 'release_notes.txt'
 $utf8 = New-Object Text.UTF8Encoding $false
+
+function Assert-TelegramSize($files) {
+    foreach ($f in $files) {
+        $len = (Get-Item $f).Length
+        if ($len -ge $maxFile) { throw "$f is $([math]::Round($len / 1GB, 2)) GB: too big for Telegram (2 GB)" }
+    }
+}
+
+# Delete every release of $r except v$keep, with its git tag.
+function Remove-OldReleases($r, $keep) {
+    $tags = & gh release list --repo $r --limit 100 --json tagName -q '.[].tagName'
+    foreach ($t in $tags) {
+        if ($t -and $t -ne "v$keep") {
+            & gh release delete $t --repo $r --yes --cleanup-tag
+            if ($LASTEXITCODE) { throw "could not delete release $t of $r" }
+            Write-Host "Deleted old release $t ($r)"
+        }
+    }
+}
 
 # --- version + notes ---
 $entries = @()
@@ -75,6 +102,17 @@ if (-not $NoInstaller) {
     Write-Host "Done: $(Join-Path $inst "Output\CDS_2026_Setup_v$version.exe")"
 }
 
+# --- keep only this version's files in installer\Output ---
+$out = Join-Path $inst 'Output'
+if ((Test-Path $out) -and (Test-Path (Join-Path $out "CDS_2026_Setup_v$version.exe"))) {
+    Get-ChildItem $out -Filter 'CDS_2026_Setup_v*' | Where-Object { $_.Name -notlike "CDS_2026_Setup_v$version[.-]*" } |
+        ForEach-Object { Remove-Item $_.FullName -Force; Write-Host "Removed old $($_.Name)" }
+}
+if (Test-Path $out) {
+    Get-ChildItem $out -Directory -Filter 'update_v*' | Where-Object { $_.Name -ne "update_v$version" } |
+        ForEach-Object { Remove-Item $_.FullName -Recurse -Force }
+}
+
 # --- update package + GitHub release ---
 if ($Publish) {
     # Same files as the installer's [Files] section, minus the games and the player's own data.
@@ -100,7 +138,24 @@ if ($Publish) {
     Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $zip -CompressionLevel Optimal
     $notesFile = Join-Path $relDir 'notes.md'
     [IO.File]::WriteAllText($notesFile, (($entries[0].notes | ForEach-Object { "- $_" }) -join "`n"), $utf8)
+    Assert-TelegramSize @($zip)
     & gh release create "v$version" $zip --repo $repo --title "الإصدار $version" --notes-file $notesFile
     if ($LASTEXITCODE) { throw "gh release failed ($LASTEXITCODE)" }
     Write-Host "Published v$version to https://github.com/$repo/releases"
+    Remove-OldReleases $repo $version
+}
+
+# --- full setup to the private repo ---
+if ($PublishInstaller) {
+    $priv = $env:CDS_PRIVATE_REPO
+    $privFile = Join-Path $inst 'private_repo.txt'
+    if (-not $priv -and (Test-Path $privFile)) { $priv = ([IO.File]::ReadAllText($privFile)).Trim() }
+    if (-not $priv) { throw "put the private repo (owner/name) in $privFile" }
+    $files = @(Get-ChildItem $out -Filter "CDS_2026_Setup_v$version*" | Where-Object { $_.Extension -in '.exe', '.bin' } | ForEach-Object FullName)
+    if (-not ($files -like '*.exe')) { throw "no setup for v$version in $out (build it without -NoInstaller first)" }
+    Assert-TelegramSize $files
+    & gh release create "v$version" @files --repo $priv --title "Full installer v$version" --notes "Run the .exe with the .bin files in the same folder."
+    if ($LASTEXITCODE) { throw "gh release (installer) failed ($LASTEXITCODE)" }
+    Write-Host "Uploaded the setup for v$version to the private repo"
+    Remove-OldReleases $priv $version
 }
