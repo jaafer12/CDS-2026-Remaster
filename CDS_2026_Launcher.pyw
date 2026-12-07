@@ -768,7 +768,8 @@ class LauncherAPI:
             threading.Thread(target=auto_accept_startup_dialog, args=(proc.pid,), daemon=True).start()
         helper = os.path.join(ASSETS_DIR, "cds_input_helper.pyw")
         if os.path.exists(helper):
-            # Mouse wheel -> weapon switching (neither game has a next-weapon action).
+            # Smart weapon wheel: browse with the wheel, click to equip, right click to cancel,
+            # side button / ` for the previous weapon (neither game has a next-weapon action).
             subprocess.Popen(py_cmd(helper, proc.pid), cwd=ASSETS_DIR)
         t = threading.Thread(
             target=self._monitor_session,
