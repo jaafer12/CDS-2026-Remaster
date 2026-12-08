@@ -28,7 +28,8 @@ MAP_SMALL, MAP_LARGE = 0x5E88E8, 0x5E8AE8
 # U+00A0..U+00FF convert to the same byte whether the engine truncates or uses code page 1252;
 # then ASCII symbols no game string uses (checked: only = & _ > # appear).
 CODES = list(range(0xA1, 0x100)) + [0xA0] + [ord(c) for c in "@[]{}`$*+"]
-WRAP = 48  # max characters per line for long texts (the engine cannot wrap RTL itself)
+WRAP = 40  # max characters per line for long texts (the engine cannot wrap RTL itself;
+           # lines must be short enough that it never re-wraps them)
 
 
 def snapshot_originals():
@@ -41,12 +42,19 @@ def snapshot_originals():
             shutil.copy2(os.path.join(GAME, n), dst)
 
 
+# Arabic lines use their own blank glyph instead of 0x20: the engine justifies text by stretching
+# the 0x20 gaps (pushing RTL lines off the box) and re-wraps at them; with no 0x20 a line is one
+# "word" that is drawn exactly as built.
+SP = ""
+
+
 def visual(text, wrap_chars):
     if len(text) > wrap_chars:
         lines = wrap(text, wrap_chars, len)
     else:
         lines = text.replace("\r\n", "\n").split("\n")
-    return "\r\n".join(shape_line(l) for l in lines)
+    # the engine breaks lines on LF only; a CR is drawn as a junk glyph
+    return "\n".join(shape_line(l).replace(" ", SP) for l in lines)
 
 
 def main():
@@ -57,7 +65,8 @@ def main():
            for p in sorted(glob.glob(os.path.join(TR, "*.json")))}
     vis = {d: {k: visual(v, wrap_chars) for k, v in t.items()} for d, t in trs.items()}
 
-    forms = sorted({c for t in vis.values() for v in t.values() for c in v if ord(c) >= 0x600})
+    forms = sorted({c for t in vis.values() for v in t.values() for c in v if ord(c) >= 0x600 and c != SP})
+    forms.append(SP)
     if len(forms) > len(CODES):
         sys.exit(f"{len(forms)} Arabic forms but only {len(CODES)} free codes")
     code_of = {f: CODES[i] for i, f in enumerate(forms)}
@@ -144,11 +153,15 @@ def render_glyphs(forms, base_tex):
         # common vertical box for all forms of this size
         tops, bots = [], []
         for fm in forms:
+            if fm == SP:
+                continue
             l, t, r, bb = font.getbbox(fm, anchor="ls", stroke_width=stroke)
             tops.append(t); bots.append(bb)
         top, bot = min(tops), max(bots)
         rows = []
         for fm in forms:
+            if fm == SP:
+                fm = " "
             adv = max(1, round(font.getlength(fm)))
             l, t, r, bb = font.getbbox(fm, anchor="ls", stroke_width=stroke)
             w = adv

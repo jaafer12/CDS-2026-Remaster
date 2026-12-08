@@ -289,6 +289,25 @@ def set_high_dpi_aware(exe_path):
     winreg.CloseKey(key)
 
 
+# CDS1 in-mission saves: the "saves remaining" getter (VA 0x459190, file offset 0x58790) becomes
+# "mov al,99; ret", so every difficulty (Hard has none) can save anywhere in a mission.
+# Only patched when the original bytes are there, so other exe builds are left alone.
+CDS1_SAVES_OFF = 0x58790
+CDS1_SAVES_ORIG = bytes.fromhex("a178f56000")
+CDS1_SAVES_NEW = bytes.fromhex("b063c39090")
+
+
+def ensure_cds1_unlimited_saves():
+    try:
+        with open(CDS1_EXE, "r+b") as f:
+            f.seek(CDS1_SAVES_OFF)
+            if f.read(5) == CDS1_SAVES_ORIG:
+                f.seek(CDS1_SAVES_OFF)
+                f.write(CDS1_SAVES_NEW)
+    except OSError:
+        pass  # read-only install or exe in use: play with the original save limit
+
+
 def auto_accept_startup_dialog(pid, timeout_sec=8.0):
     user32 = ctypes.windll.user32
     WNDENUMPROC = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
@@ -702,6 +721,7 @@ class LauncherAPI:
                 set_reg_dword(REG_PATHS["cds1_fix"], k_name, k_val)
             set_high_dpi_aware(CDS1_EXE)
             set_high_dpi_aware(CDS2_EXE)
+            ensure_cds1_unlimited_saves()
 
             # Force crisp target resolution in dgVoodoo2 for both CDS1 & CDS2, and enforce appdriven MSAA if MXAO is ON
             effective_msaa = "appdriven" if (cur["reshade"] and cur["mxao"]) else cur["msaa"]
