@@ -64,6 +64,7 @@ KEYEVENTF_EXTENDEDKEY, KEYEVENTF_KEYUP, KEYEVENTF_SCANCODE = 0x1, 0x2, 0x8
 # Scan codes (what DirectInput reads). 0xE0 marks an extended key (arrows).
 SC_ESC, SC_RETURN, SC_LALT, SC_LSHIFT, SC_W, SC_S = 0x01, 0x1C, 0x38, 0x2A, 0x11, 0x1F
 SC_A, SC_C, SC_F, SC_G, SC_H, SC_V, SC_B = 0x1E, 0x2E, 0x21, 0x22, 0x23, 0x2F, 0x30
+SC_D = 0x20
 SC_DOWN = 0xE050
 NOTCH = 120
 # Our own key presses carry this in dwExtraInfo, so the hook can tell them apart from the
@@ -100,6 +101,10 @@ ORDERS = [
     ("الفريق كله: انبطحوا", (SC_LALT, SC_C)),
     ("إطلاق النار: حر / بأمري", (SC_LALT, SC_G)),
 ]
+
+# Part 1 ignores the separate "all follow" / "all hold" binds (V / B); its own order is
+# ORDER + D, which toggles the whole squad between following and holding.
+CDS1_SQUAD_ORDERS = [("الفريق كله: اتبعوني / اثبتوا (تبديل)", (SC_LALT, SC_D))]
 
 
 class MSLLHOOKSTRUCT(ctypes.Structure):
@@ -734,6 +739,8 @@ def main(pid):
     except Exception:
         pass
     game = "cds1" if process_name(pid) == "desertstorm.exe" else "cds2"
+    if game == "cds1":
+        ORDERS[:2] = CDS1_SQUAD_ORDERS
     overlay = Overlay()
     wheel = SmartWheel()
     threading.Thread(target=wheel.run, daemon=True).start()
