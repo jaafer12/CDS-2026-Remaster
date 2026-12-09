@@ -948,6 +948,16 @@
           </div>
         </div>
 
+        <div class="glass-card" id="squad-card">
+          <div style="font-size:14px; font-weight:800; color:var(--gold-bright);">قوة الفريق (الجزء الأول)</div>
+          <div style="font-size:12px; color:var(--muted); margin-bottom:8px;">صحة جنودك الأربعة. مع «صعب» تصبح «صعب معتدل»: الأعداء كما هم لكن فريقك يتحمّل أكثر</div>
+          <div class="chip-grid" id="squad-chips">
+            <div class="choice-chip active" data-val="normal" onclick="pickChip('squad', this)"><strong>أصلية</strong><span>150 صحة</span></div>
+            <div class="choice-chip" data-val="strong" onclick="pickChip('squad', this)"><strong>أقوى</strong><span>200 صحة (+33%)</span></div>
+            <div class="choice-chip" data-val="tough" onclick="pickChip('squad', this)"><strong>صلبة</strong><span>250 صحة (+66%)</span></div>
+          </div>
+        </div>
+
         <div class="glass-card" id="hdfmv-card">
           <div class="switch-row">
             <div>
@@ -1035,17 +1045,19 @@
             <div class="key-item"><span>الخريطة والأهداف</span><span class="keycap">M / F1</span></div>
             <div class="key-item"><span>تصفّح الأسلحة (العجلة الذكية)</span><span class="keycap">عجلة الماوس</span></div>
             <div class="key-item"><span>أثناء التصفح: اختيار / إلغاء</span><span class="keycap">LMB / RMB</span></div>
-            <div class="key-item"><span>الرجوع للسلاح السابق</span><span class="keycap">زر الماوس الجانبي / `</span></div>
+            <div class="key-item"><span>الرجوع للسلاح السابق</span><span class="keycap">ضغطة على الزر الجانبي / `</span></div>
+            <div class="key-item"><span>قائمة أوامر الفريق: العجلة للاختيار، اترك الزر للتنفيذ</span><span class="keycap">اضغط مطوّلًا على الزر الجانبي</span></div>
             <div class="key-item"><span>الحقيبة والأسلحة</span><span class="keycap">LEFT SHIFT</span></div>
             <div class="key-item"><span>الميلان يسار / يمين</span><span class="keycap">Q / E</span></div>
             <div class="key-item"><span>الهدف التالي</span><span class="keycap">LEFT ALT / زر الماوس الأوسط</span></div>
             <div class="key-item"><span>كل الفرقة: اتبعني / اثبتوا</span><span class="keycap">V / B</span></div>
-            <div class="key-item"><span>حفظ سريع داخل اللعبة</span><span class="keycap">F5</span></div>
+            <div class="key-item"><span>حفظ سريع / تحميل آخر حفظ (الجزء الأول)</span><span class="keycap">F5 / F9</span></div>
+            <div class="key-item"><span>الخروج المؤقت إلى سطح المكتب</span><span class="keycap">WIN + D / ALT + ESC</span></div>
             <div class="key-item"><span>تقريب وتبعيد المنظار</span><span class="keycap">+ / -</span></div>
             <div class="key-item"><span>أوامر الفرقة</span><span class="keycap">LEFT ALT + F / H / G</span></div>
             <div class="key-item"><span>قائمة ReShade / مقارنة</span><span class="keycap">HOME / SCROLL LOCK</span></div>
             <div class="key-item"><span>إظهار / إخفاء الترجمة الفورية</span><span class="keycap">F10</span></div>
-            <div class="key-item"><span>حفظ احتياطي فوري أثناء اللعب</span><span class="keycap">F9</span></div>
+            <div class="key-item"><span>نسخة احتياطية فورية (الجزء الثاني) — في الأول تُنسخ كل حفظة تلقائيًا</span><span class="keycap">F9</span></div>
           </div>
         </div>
       </section>
@@ -1371,6 +1383,7 @@
     msaa: "4x",
     reshade: true,
     hd_fmv: true,
+    squad: "normal",
     mxao: true,
     preset: "balanced",
     auto_backup: true,
@@ -1636,7 +1649,7 @@
       document.getElementById("autobackup-toggle").checked = state.auto_backup !== false;
       document.getElementById("skipintro-toggle").checked = state.skip_intro !== false;
       document.getElementById("subtitles-toggle").checked = state.subtitles !== false;
-      ["res", "fps", "msaa", "preset", "sub_mode"].forEach(g => {
+      ["res", "fps", "msaa", "preset", "sub_mode", "squad"].forEach(g => {
         document.querySelectorAll(`#${g}-chips .choice-chip`).forEach(c => {
           c.classList.toggle("active", c.dataset.val === state[g]);
         });

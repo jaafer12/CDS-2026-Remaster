@@ -400,7 +400,7 @@ class LiveCaptionWorker(threading.Thread):
             self.signals.system_notice.emit("تعذر تحميل نموذج الترجمة الصوتية")
             return
 
-        self.signals.system_notice.emit("الترجمة العسكرية نشطة • [F10] إخفاء/إظهار • [F9] حفظ احتياطي سريع")
+        self.signals.system_notice.emit("الترجمة العسكرية نشطة • [F10] إخفاء/إظهار")
 
         threading.Thread(target=self._hotkey_loop, daemon=True).start()
         threading.Thread(target=self._capture_loop, daemon=True).start()

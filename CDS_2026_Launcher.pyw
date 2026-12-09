@@ -5,6 +5,7 @@ import json
 import os
 import re
 import shutil
+import struct
 import subprocess
 import sys
 import threading
@@ -308,6 +309,48 @@ def ensure_cds1_unlimited_saves():
         pass  # read-only install or exe in use: play with the original save limit
 
 
+# CDS1 squad strength: the health of the four heroes (US_Infantryman00-03, first number in
+# HSTAT.TXT inside catalog.dat; the game's own value is 150). Values keep three digits so the
+# file is edited in place and catalog.dat's size never changes (works on the Arabic build too).
+CDS1_SQUAD_HP = {"normal": 150, "strong": 200, "tough": 250}
+
+
+def _cds_hash(name):
+    """File name hash of the CDS1 .dat archive index (DesertStorm.exe 0x4b9ab0)."""
+    h = 1
+    for ch in name.upper().encode("latin-1"):
+        for bit in range(8):
+            fb = ((ch >> bit) & 1) ^ (h & 1) ^ ((h >> 1) & 1) ^ ((h >> 21) & 1) ^ ((h >> 31) & 1)
+            h = ((h << 1) | fb) & 0xFFFFFFFF
+    return h
+
+
+def set_cds1_squad(level):
+    hp = CDS1_SQUAD_HP.get(level, 150)
+    path = os.path.join(CDS1_DIR, "catalog.dat")
+    try:
+        with open(path, "r+b") as f:
+            head = f.read(12)
+            first = struct.unpack_from("<III", head)[1]   # directory ends where the first file starts
+            f.seek(0)
+            directory = f.read(first)
+            want = _cds_hash("HSTAT.TXT")
+            for p in range(0, first - 11, 12):
+                h, off, size = struct.unpack_from("<III", directory, p)
+                if h == want:
+                    break
+            else:
+                return
+            f.seek(off)
+            text = f.read(size)
+            new = re.sub(rb"(?m)^(US_Infantryman0[0-3],)\d{3},", lambda m: m.group(1) + b"%03d," % hp, text)
+            if new != text and len(new) == len(text):
+                f.seek(off)
+                f.write(new)
+    except (OSError, struct.error):
+        pass  # game running or read-only install: keep what is there
+
+
 def auto_accept_startup_dialog(pid, timeout_sec=8.0):
     user32 = ctypes.windll.user32
     WNDENUMPROC = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
@@ -545,6 +588,7 @@ class LauncherAPI:
             "subtitles": False,
             "sub_mode": "both",
             "hd_fmv": True,
+            "squad": "normal",
             "playtime": {"cds1": 0, "cds2": 0},
         }
         if os.path.exists(CONFIG_PATH):
@@ -689,6 +733,7 @@ class LauncherAPI:
                 "subtitles": bool(st.get("subtitles", cur.get("subtitles", True))),
                 "sub_mode": str(st.get("sub_mode", cur.get("sub_mode", "both"))),
                 "hd_fmv": bool(st.get("hd_fmv", cur.get("hd_fmv", True))),
+                "squad": str(st.get("squad", cur.get("squad", "normal"))),
             })
 
             res_info = RESOLUTIONS.get(cur["res"], RESOLUTIONS["2560x1440"])
@@ -733,6 +778,7 @@ class LauncherAPI:
             set_reshade(CDS2_DIR, cur["reshade"], cur["preset"], cur["mxao"])
             set_skip_intro(cur["skip_intro"])
             set_hd_fmv(cur["hd_fmv"])
+            set_cds1_squad(cur["squad"])
 
             self._save_cfg(cur)
             mxao_txt = " + MXAO" if (cur["reshade"] and cur["mxao"]) else ""
