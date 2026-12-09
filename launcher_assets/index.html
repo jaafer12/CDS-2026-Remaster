@@ -80,7 +80,7 @@
     position: relative;
     z-index: 3;
     display: grid;
-    grid-template-columns: 230px 1fr;
+    grid-template-columns: 236px 1fr;
     height: 100vh;
     width: 100vw;
   }
@@ -93,14 +93,18 @@
     border-left: 1px solid var(--border);
     display: flex;
     flex-direction: column;
-    padding: 24px 16px 18px;
+    padding: 20px 14px 14px;
     justify-content: space-between;
+    gap: 12px;
+    min-height: 0;
   }
+  .sidebar > div:first-child { min-height: 0; overflow-y: auto; }
+  .sidebar > div:first-child::-webkit-scrollbar { width: 0; }
 
   .brand {
-    padding: 4px 10px 22px;
+    padding: 2px 10px 16px;
     border-bottom: 1px solid var(--border);
-    margin-bottom: 18px;
+    margin-bottom: 12px;
   }
   .brand-tag {
     font-family: 'Rajdhani', sans-serif;
@@ -123,20 +127,21 @@
   .nav-list {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 3px;
   }
 
   .nav-btn {
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 12px 14px;
-    border-radius: 12px;
+    padding: 10px 14px;
+    border-radius: 11px;
     border: 1px solid transparent;
+    position: relative;
     background: transparent;
     color: var(--muted);
     font-family: inherit;
-    font-size: 14px;
+    font-size: 13.5px;
     font-weight: 700;
     cursor: pointer;
     transition: all 0.22s ease;
@@ -158,6 +163,16 @@
     background: linear-gradient(90deg, rgba(235, 181, 78, 0.05), rgba(235, 181, 78, 0.18));
     border-color: var(--border-gold);
     box-shadow: 0 4px 20px rgba(235, 181, 78, 0.12);
+  }
+  .nav-btn.active::after {
+    content: "";
+    position: absolute;
+    right: -1px;
+    top: 9px;
+    bottom: 9px;
+    width: 3px;
+    border-radius: 3px;
+    background: var(--gold-bright);
   }
   .nav-btn.active svg {
     opacity: 1;
@@ -191,7 +206,7 @@
   /* Main Content Area */
   .main-area {
     position: relative;
-    padding: 28px 36px 26px;
+    padding: 22px 32px 26px;
     overflow-y: auto;
     display: flex;
     flex-direction: column;
@@ -217,105 +232,163 @@
   /* PLAY HUB VIEW */
   .play-view {
     justify-content: space-between;
+    gap: 18px;
   }
 
-  .top-badges {
+  /* Game switcher (top) */
+  .game-tabs {
     display: flex;
-    align-items: center;
     gap: 10px;
     flex-wrap: wrap;
   }
-  .pill {
-    font-family: 'Rajdhani', 'Cairo', sans-serif;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.8px;
-    padding: 5px 12px;
-    border-radius: 999px;
-    background: rgba(15, 23, 42, 0.65);
+  .game-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 268px;
+    padding: 8px 10px 8px 14px;
+    border-radius: 14px;
     border: 1px solid var(--border);
-    backdrop-filter: blur(10px);
-    color: #e2e8f0;
+    background: rgba(12, 15, 20, 0.62);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    cursor: pointer;
+    opacity: 0.72;
+    transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .pill.gold {
-    background: rgba(235, 181, 78, 0.16);
+  .game-card:hover {
+    opacity: 1;
+    border-color: rgba(255, 255, 255, 0.24);
+  }
+  .game-card.selected {
+    opacity: 1;
     border-color: var(--border-gold);
-    color: var(--gold-bright);
+    background: linear-gradient(270deg, rgba(235, 181, 78, 0.16), rgba(12, 15, 20, 0.7));
+    box-shadow: 0 8px 26px rgba(0, 0, 0, 0.35);
   }
+  .gc-thumb {
+    width: 58px;
+    height: 44px;
+    border-radius: 9px;
+    background-size: cover;
+    background-position: center;
+    flex-shrink: 0;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  .game-card.selected .gc-thumb { border-color: var(--gold); }
+  .gc-text { flex: 1; min-width: 0; }
+  .game-card h3 {
+    font-size: 14.5px;
+    font-weight: 800;
+    color: #fff;
+    line-height: 1.3;
+  }
+  .game-card p {
+    font-family: 'Rajdhani', 'Cairo', sans-serif;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .gc-time {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    white-space: nowrap;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+  }
+  .gc-time::before { content: "⏱ "; }
+  .game-card.selected .gc-time { color: var(--gold-bright); background: var(--gold-dim); }
 
+  /* Hero */
   .hero-block {
-    max-width: 620px;
+    max-width: 640px;
     margin-top: auto;
-    margin-bottom: 26px;
   }
   .hero-kicker {
     font-family: 'Rajdhani', sans-serif;
-    font-size: 14px;
+    font-size: 13px;
     letter-spacing: 3px;
     color: var(--gold);
     font-weight: 700;
     text-transform: uppercase;
-    margin-bottom: 6px;
+    margin-bottom: 4px;
   }
   .hero-title {
-    font-size: 42px;
+    font-size: 48px;
     font-weight: 900;
-    line-height: 1.12;
+    line-height: 1.1;
     letter-spacing: -0.5px;
     text-shadow: 0 6px 30px rgba(0, 0, 0, 0.7);
   }
   .hero-desc {
-    font-size: 14.5px;
-    color: #cbd5e1;
+    font-size: 15px;
+    color: #d5dde8;
     line-height: 1.75;
-    margin-top: 12px;
-    margin-bottom: 22px;
+    margin-top: 10px;
+    margin-bottom: 24px;
+    max-width: 540px;
     text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8);
   }
 
   .cta-row {
     display: flex;
-    align-items: center;
-    gap: 14px;
+    align-items: stretch;
+    gap: 12px;
   }
 
   .btn-play {
     display: inline-flex;
     align-items: center;
     gap: 12px;
-    padding: 15px 36px;
+    min-height: 58px;
+    padding: 0 34px;
     border-radius: 14px;
     border: none;
     background: linear-gradient(135deg, #f3c461 0%, #d99526 100%);
     color: #0b0e13;
     font-family: inherit;
-    font-size: 16px;
+    font-size: 17px;
     font-weight: 900;
     cursor: pointer;
-    box-shadow: 0 10px 32px rgba(235, 181, 78, 0.38), inset 0 1px 0 rgba(255,255,255,0.45);
+    box-shadow: 0 10px 32px rgba(235, 181, 78, 0.34), inset 0 1px 0 rgba(255,255,255,0.45);
     transition: all 0.22s ease;
   }
   .btn-play:hover {
-    transform: translateY(-2px) scale(1.02);
-    box-shadow: 0 14px 40px rgba(235, 181, 78, 0.55);
+    transform: translateY(-2px);
+    box-shadow: 0 14px 40px rgba(235, 181, 78, 0.5), inset 0 1px 0 rgba(255,255,255,0.45);
   }
-  .btn-play:active {
-    transform: translateY(0) scale(0.99);
+  .btn-play:active { transform: translateY(0) scale(0.99); }
+  .btn-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    line-height: 1.25;
   }
+  .btn-sub {
+    font-size: 11.5px;
+    font-weight: 700;
+    opacity: 0.72;
+    white-space: nowrap;
+    unicode-bidi: plaintext;
+  }
+  .cta-row.has-continue #btn-continue { padding: 0 40px 0 46px; }
 
   .btn-secondary {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    padding: 15px 22px;
+    gap: 10px;
+    min-height: 58px;
+    padding: 0 24px;
     border-radius: 14px;
     border: 1px solid rgba(255, 255, 255, 0.18);
-    background: rgba(15, 20, 28, 0.65);
-    backdrop-filter: blur(12px);
+    background: rgba(15, 20, 28, 0.7);
     color: #fff;
     font-family: inherit;
-    font-size: 14px;
-    font-weight: 700;
+    font-size: 15px;
+    font-weight: 800;
     cursor: pointer;
     transition: all 0.2s ease;
   }
@@ -323,76 +396,59 @@
     background: rgba(255, 255, 255, 0.12);
     border-color: rgba(255, 255, 255, 0.35);
   }
-
-  /* Game Switcher Cards */
-  .game-cards {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 16px;
-  }
-
-  .game-card {
-    position: relative;
-    height: 112px;
-    border-radius: 16px;
-    overflow: hidden;
-    border: 1.5px solid var(--border);
+  .btn-icon {
+    width: 58px;
+    min-height: 58px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(15, 20, 28, 0.6);
+    color: #cbd5e1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     cursor: pointer;
-    transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-    display: flex;
-    align-items: flex-end;
-    padding: 14px 18px;
-    background-size: cover;
-    background-position: center;
+    transition: all 0.2s ease;
   }
-  .game-card::before {
+  .btn-icon:hover { color: var(--gold-bright); border-color: var(--border-gold); background: var(--gold-dim); }
+
+  /* Settings at a glance */
+  .spec-strip {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-top: 18px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+    transition: color 0.2s ease;
+  }
+  .spec-strip:hover { color: #e2e8f0; }
+  .spec-strip span { white-space: nowrap; }
+  .spec-strip span + span::before {
     content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(180deg, rgba(10, 12, 16, 0.2) 0%, rgba(10, 12, 16, 0.88) 100%);
-    transition: opacity 0.25s ease;
+    display: inline-block;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--gold);
+    opacity: 0.7;
+    margin: 0 10px 2px;
+    vertical-align: middle;
   }
-  .game-card:hover {
-    transform: translateY(-3px);
-    border-color: rgba(255, 255, 255, 0.3);
-  }
-  .game-card.selected {
-    border-color: var(--gold);
-    box-shadow: 0 0 0 1px var(--gold), 0 12px 30px rgba(235, 181, 78, 0.22);
-  }
-  .game-card-content {
-    position: relative;
-    z-index: 1;
-    width: 100%;
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-  }
-  .game-card h3 {
-    font-size: 15.5px;
-    font-weight: 800;
-    color: #fff;
-  }
-  .game-card p {
+
+  /* Legacy pills (still used by other views) */
+  .pill {
     font-family: 'Rajdhani', 'Cairo', sans-serif;
     font-size: 12px;
-    color: #cbd5e1;
-    margin-top: 2px;
-  }
-  .card-status {
-    font-size: 11px;
-    font-weight: 800;
-    padding: 3px 10px;
+    font-weight: 700;
+    padding: 5px 12px;
     border-radius: 999px;
-    background: rgba(235, 181, 78, 0.2);
-    color: var(--gold-bright);
-    border: 1px solid var(--border-gold);
-    opacity: 0;
-    transition: opacity 0.25s ease;
+    background: rgba(15, 23, 42, 0.65);
+    border: 1px solid var(--border);
+    color: #e2e8f0;
   }
-  .game-card.selected .card-status {
-    opacity: 1;
-  }
+  .pill.gold { background: rgba(235, 181, 78, 0.16); border-color: var(--border-gold); color: var(--gold-bright); }
 
   /* PANEL VIEWS (Graphics / Controls / Tools) */
   .panel-header {
@@ -860,12 +916,24 @@
     <main class="main-area">
       <!-- 1. PLAY HUB -->
       <section id="view-play" class="view play-view active">
-        <div class="top-badges">
-          <span class="pill gold">2026 ENHANCED EDITION</span>
-          <span class="pill" id="badge-api">Direct3D 8 → DirectX 11</span>
-          <span class="pill" id="badge-res">2560×1440 QHD</span>
-          <span class="pill" id="badge-fps">60 FPS Physics Lock</span>
-          <span class="pill gold" id="badge-sub">Subtitles: AR+EN</span>
+        <!-- Game switcher: pick the part first, like a modern library -->
+        <div class="game-tabs">
+          <div id="card-cds1" class="game-card selected" onclick="selectGame('cds1')">
+            <div class="gc-thumb" style="background-image: url('cds1_hero.png');"></div>
+            <div class="gc-text">
+              <h3>الجزء الأول</h3>
+              <p>Desert Storm • 2002</p>
+            </div>
+            <span class="gc-time" id="pt-cds1">0 دقيقة</span>
+          </div>
+          <div id="card-cds2" class="game-card" onclick="selectGame('cds2')">
+            <div class="gc-thumb" style="background-image: url('cds2_hero.png');"></div>
+            <div class="gc-text">
+              <h3>الجزء الثاني</h3>
+              <p>Back to Baghdad • 2003</p>
+            </div>
+            <span class="gc-time" id="pt-cds2">0 دقيقة</span>
+          </div>
         </div>
 
         <div class="hero-block">
@@ -873,38 +941,31 @@
           <h1 class="hero-title" id="hero-title">Conflict: Desert Storm</h1>
           <p class="hero-desc" id="hero-desc">
             قُد فرقة القوات الخاصة المكوّنة من 4 جنود في مهام تكتيكية خلف خطوط العدو.
-            محدّثة بالكامل لعام 2026 بدقة 2K عريضة، تنعيم حواف MSAA، تحسينات إضاءة ReShade، وتثبيت 60 إطارًا لفيزياء مثالية.
           </p>
+
           <div class="cta-row">
-            <button class="btn-play" onclick="launchSelectedGame()">
+            <button class="btn-play" id="btn-continue" style="display:none;" onclick="continueGame()">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="4 3 14 12 4 21 4 3"/><rect x="16" y="3" width="4" height="18" rx="1"/></svg>
+              <span class="btn-stack">
+                <span>استمرار</span>
+                <span id="continue-sub" class="btn-sub"></span>
+              </span>
+            </button>
+            <button class="btn-play" id="btn-newgame" onclick="launchSelectedGame()">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg>
               <span>تشغيل المهمة الآن</span>
             </button>
-            <button class="btn-secondary" onclick="switchTab('graphics', document.querySelectorAll('.nav-btn')[1])">
-              تخصيص الرسوميات
+            <button class="btn-icon" onclick="switchTab('graphics', document.querySelectorAll('.nav-btn')[1])" title="تخصيص الرسوميات">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
             </button>
           </div>
-        </div>
 
-        <div class="game-cards">
-          <div id="card-cds1" class="game-card selected" style="background-image: url('cds1_hero.png');" onclick="selectGame('cds1')">
-            <div class="game-card-content">
-              <div>
-                <h3>Conflict: Desert Storm I</h3>
-                <p id="pt-cds1">2002 • D3D8 → DX11 • وقت اللعب: 0 دقيقة</p>
-              </div>
-              <span class="card-status">مُختار</span>
-            </div>
-          </div>
-
-          <div id="card-cds2" class="game-card" style="background-image: url('cds2_hero.png');" onclick="selectGame('cds2')">
-            <div class="game-card-content">
-              <div>
-                <h3>Conflict: Desert Storm II</h3>
-                <p id="pt-cds2">Back to Baghdad • D3D9 → DX11 • وقت اللعب: 0 دقيقة</p>
-              </div>
-              <span class="card-status">مُختار</span>
-            </div>
+          <!-- Current settings at a glance (click to change) -->
+          <div class="spec-strip" onclick="switchTab('graphics', document.querySelectorAll('.nav-btn')[1])" title="تغيير الإعدادات">
+            <span id="badge-res">2560×1440</span>
+            <span id="badge-fps">60 FPS</span>
+            <span id="badge-sub">ترجمة: عربي + إنجليزي</span>
+            <span id="badge-api">DirectX 11</span>
           </div>
         </div>
       </section>
@@ -1359,14 +1420,14 @@
     cds1: {
       kicker: "PIVOTAL GAMES • 2002 CLASSIC REMASTERED",
       title: "Conflict: Desert Storm",
-      desc: "قُد فرقة القوات الخاصة المكوّنة من 4 جنود في 15 مهمة تكتيكية خلف خطوط العدو. محدّثة لعام 2026 بدقة 2K عريضة، تنعيم حواف MSAA، شيدرات ReShade، وتثبيت 60 إطارًا لفيزياء مثالية.",
-      api: "Direct3D 8 → DirectX 11"
+      desc: "قُد فرقة من 4 جنود في 15 مهمة تكتيكية خلف خطوط العدو، بدقة عريضة حديثة وإضاءة محسّنة.",
+      api: "DirectX 11"
     },
     cds2: {
       kicker: "PIVOTAL GAMES • 2003 SEQUEL REMASTERED",
       title: "Conflict: Desert Storm II",
-      desc: "العودة إلى بغداد بمهام حضرية وصحراوية أضخم، أسلحة مطوّرة، وتكتيكات فرقة متقدمة. محدّثة لعام 2026 عبر محوّل DirectX 11 مع تنعيم حواف وشيدرات إضاءة حديثة.",
-      api: "Direct3D 9 → DirectX 11"
+      desc: "العودة إلى بغداد بمهام حضرية وصحراوية أضخم، أسلحة مطوّرة وتكتيكات فرقة متقدمة.",
+      api: "DirectX 11"
     },
     remake3d: {
       kicker: "BUILT FROM SCRATCH • 2026 3D ENGINE REMAKE",
@@ -1403,8 +1464,8 @@
 
   function renderPlaytime() {
     const pt = state.playtime || { cds1: 0, cds2: 0 };
-    document.getElementById("pt-cds1").textContent = `2002 • D3D8 → DX11 • وقت اللعب: ${formatPlaytime(pt.cds1)}`;
-    document.getElementById("pt-cds2").textContent = `Back to Baghdad • D3D9 → DX11 • وقت اللعب: ${formatPlaytime(pt.cds2)}`;
+    document.getElementById("pt-cds1").textContent = formatPlaytime(pt.cds1);
+    document.getElementById("pt-cds2").textContent = formatPlaytime(pt.cds2);
   }
 
   function showToast(msg) {
@@ -1435,6 +1496,7 @@
 
     document.getElementById("bg-cds1").className = "bg-layer " + (g === "cds1" ? "active" : "inactive");
     document.getElementById("bg-cds2").className = "bg-layer " + (g === "cds2" ? "active" : "inactive");
+    refreshContinue();
   }
 
   function pickChip(group, el) {
@@ -1446,10 +1508,10 @@
 
   function updateSummary() {
     document.getElementById("badge-res").textContent = state.res.replace("x", "×");
-    document.getElementById("badge-fps").textContent = state.fps + " FPS Physics Lock";
+    document.getElementById("badge-fps").textContent = state.fps + " FPS";
     const subBadge = document.getElementById("badge-sub");
     if (subBadge) {
-      subBadge.textContent = state.subtitles ? `Subtitles: ${state.sub_mode.toUpperCase()}` : "Subtitles: OFF";
+      subBadge.textContent = state.subtitles ? "ترجمة: " + ({both: "عربي + إنجليزي", ar: "عربي", en: "إنجليزي"}[state.sub_mode] || state.sub_mode) : "بدون ترجمة";
       subBadge.style.opacity = state.subtitles ? "1" : "0.45";
     }
     document.getElementById("sidebar-summary").textContent =
@@ -1472,6 +1534,34 @@
     const res = await callApi("apply_settings", state);
     if (res && res.ok) showToast(res.msg || "تم حفظ إعدادات 2026 بنجاح!");
     else showToast("تعذر الحفظ: " + (res ? res.msg : ""));
+  }
+
+  // "Continue" like modern games: shown when part 1 has a save; loads the newest one.
+  function ageText(sec) {
+    if (sec < 60) return "الآن";
+    const m = Math.floor(sec / 60), h = Math.floor(m / 60), d = Math.floor(h / 24);
+    if (d >= 1) return d === 1 ? "منذ يوم" : d === 2 ? "منذ يومين" : `منذ ${d} أيام`;
+    if (h >= 1) return h === 1 ? "منذ ساعة" : h === 2 ? "منذ ساعتين" : `منذ ${h} ساعات`;
+    return m === 1 ? "منذ دقيقة" : m === 2 ? "منذ دقيقتين" : `منذ ${m} دقائق`;
+  }
+
+  async function refreshContinue() {
+    const btn = document.getElementById("btn-continue");
+    const fresh = document.getElementById("btn-newgame");
+    const info = state.game === "cds1" ? await callApi("get_continue_info", state.game) : null;
+    const show = !!(info && info.ok);
+    btn.style.display = show ? "" : "none";
+    fresh.className = show ? "btn-secondary" : "btn-play";
+    btn.closest(".cta-row").classList.toggle("has-continue", show);
+    fresh.querySelector("span").textContent = show ? "اختيار المهمة" : "تشغيل المهمة الآن";
+    // Arabic first so the line reads right to left even when the save name is Latin
+    if (show) document.getElementById("continue-sub").textContent = `${ageText(info.age)} • ⁨${info.name}⁩`;
+  }
+
+  async function continueGame() {
+    showToast("جاري متابعة آخر حفظ في " + GAMES[state.game].title + "...");
+    const res = await callApi("launch_game", Object.assign({}, state, { continue: true }));
+    if (res && !res.ok) showToast("خطأ: " + res.msg);
   }
 
   async function launchSelectedGame() {
@@ -1664,8 +1754,10 @@
     }
     refreshBackups();
     refreshScreenshots();
-    // Periodically refresh playtime when returning from a game session
+    refreshContinue();
+    // Periodically refresh playtime (and the newest save) when returning from a game session
     setInterval(async () => {
+      refreshContinue();
       const c = await callApi("get_state");
       if (c && c.ok && c.state && c.state.playtime) {
         state.playtime = c.state.playtime;

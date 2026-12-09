@@ -811,6 +811,22 @@ class LauncherAPI:
         subprocess.Popen(py_cmd(SUBTITLES_SCRIPT, "--mode", mode, "--test"), cwd=ROOT_DIR)
         return {"ok": True, "msg": "تم عرض نموذج الترجمة الفورية أسفل الشاشة!"}
 
+    def get_continue_info(self, which):
+        """Newest save of a game, for the main page's "Continue" button (part 1 only: the
+        helper knows its menus)."""
+        if which != "cds1":
+            return {"ok": False}
+        save_dir = save_dir_for(which)
+        try:
+            saves = [os.path.join(save_dir, f) for f in os.listdir(save_dir) if f.lower().endswith(".sav")]
+        except OSError:
+            saves = []
+        if not saves:
+            return {"ok": False}
+        newest = max(saves, key=os.path.getmtime)
+        return {"ok": True, "name": os.path.splitext(os.path.basename(newest))[0],
+                "age": int(time.time() - os.path.getmtime(newest))}
+
     def launch_game(self, st):
         which = st.get("game", "cds1")
         if which == "remake3d":
@@ -836,7 +852,9 @@ class LauncherAPI:
         if os.path.exists(helper):
             # Smart weapon wheel: browse with the wheel, click to equip, right click to cancel,
             # side button / ` for the previous weapon (neither game has a next-weapon action).
-            subprocess.Popen(py_cmd(helper, proc.pid), cwd=ASSETS_DIR)
+            # "Continue": the helper also opens Load Game from the main menu and loads the newest save.
+            extra = ["--continue"] if st.get("continue") and which == "cds1" else []
+            subprocess.Popen(py_cmd(helper, proc.pid, *extra), cwd=ASSETS_DIR)
         t = threading.Thread(
             target=self._monitor_session,
             args=(proc, which, bool(st.get("auto_backup", True)), sub_proc),

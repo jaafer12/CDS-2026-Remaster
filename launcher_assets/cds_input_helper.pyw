@@ -80,6 +80,8 @@ MIN_STEP_GAP = 0.09    # fastest accepted notch rate (free-spin guard)
 MAX_QUEUED = 3         # steps waiting to be played; extra notches are dropped
 HOLD_FOR_ORDERS = 0.35  # side button held this long opens the order list instead of swapping
 MENU_WAIT = 0.7        # pause menu / sub screen opening
+CONTINUE_SETTLE = 2.5  # main menu steady this long before "Continue" presses keys
+CONTINUE_WAIT = 1.5    # front-end screens slide in more slowly than the pause menu
 HANG_SHOW = 1.0        # unresponsive this long before the loading banner shows
 KEEP_AUTO = 40         # automatic save copies kept per game
 AUTO_TAG = "_حفظ_"     # marks the automatic copies (the launcher's own backups don't have it)
@@ -549,6 +551,67 @@ def quick_load(overlay):
     tap(SC_RETURN)              # load it
 
 
+# ---------------------------------------------------------------- continue
+def has_module(pid, name):
+    """Is a DLL loaded in the (32-bit) game? Its menus live in FrontEnd.dll."""
+    psapi = ctypes.WinDLL("psapi")
+    h = kernel32.OpenProcess(0x0410, False, pid)  # QUERY_INFORMATION | VM_READ
+    if not h:
+        return False
+    try:
+        arr = (ctypes.c_void_p * 1024)()
+        need = wt.DWORD()
+        if not psapi.EnumProcessModulesEx(h, arr, ctypes.sizeof(arr), ctypes.byref(need), 3):
+            return False
+        buf = ctypes.create_unicode_buffer(260)
+        for i in range(min(need.value // ctypes.sizeof(ctypes.c_void_p), 1024)):
+            psapi.GetModuleBaseNameW(h, ctypes.c_void_p(arr[i]), buf, 260)
+            if buf.value.lower() == name:
+                return True
+        return False
+    finally:
+        kernel32.CloseHandle(h)
+
+
+def responsive(pid):
+    hwnd = game_window(pid)
+    if not hwnd:
+        return False
+    res = ctypes.c_size_t()
+    return bool(user32.SendMessageTimeoutW(hwnd, 0, 0, 0, 0x0002, 300, ctypes.byref(res)))
+
+
+def auto_continue(pid, overlay, busy):
+    """Launcher's "Continue" button (part 1): from the main menu open Single Player > Load Game
+    and load the newest save (the list puts it first)."""
+    t_end = time.monotonic() + 90
+    calm_since = None
+    # The main menu is up once FrontEnd.dll is loaded, the game is in front and it keeps
+    # answering for a moment (splash screens and the first menu build block it briefly).
+    while time.monotonic() < t_end:
+        if has_module(pid, "frontend.dll") and game_in_front(pid) and responsive(pid):
+            calm_since = calm_since or time.monotonic()
+            if time.monotonic() - calm_since >= CONTINUE_SETTLE:
+                break
+        else:
+            calm_since = None
+        time.sleep(0.25)
+    else:
+        return
+    busy.set()
+    try:
+        overlay.show(["جارٍ متابعة آخر حفظ..."], seconds=4)
+        tap(SC_RETURN)              # Single Player
+        time.sleep(CONTINUE_WAIT)
+        tap(SC_DOWN)                # Training > Campaign > Load Game
+        tap(SC_DOWN)
+        tap(SC_RETURN)
+        time.sleep(CONTINUE_WAIT)
+        tap(SC_RETURN)              # newest save
+    finally:
+        busy.clear()
+
+
 # ---------------------------------------------------------------- save copies
 def watch_saves(game, overlay, stop):
     save_dir = os.path.join(documents_dir(), "SCi", "DesertStorm" if game == "cds1" else "CDSII")
@@ -699,6 +762,8 @@ def main(pid):
     threading.Thread(target=watch_saves, args=(game, overlay, stop), daemon=True).start()
     threading.Thread(target=watch_hang, args=(pid, overlay, stop, busy), daemon=True).start()
     threading.Thread(target=watch_mouse, args=(pid, stop), daemon=True).start()
+    if game == "cds1" and "--continue" in sys.argv:
+        threading.Thread(target=auto_continue, args=(pid, overlay, busy), daemon=True).start()
 
     eaten_up = set()  # button-up messages to swallow because we took their button-down
     side = {"down": None, "timer": None}
@@ -773,6 +838,8 @@ def main(pid):
                     if down:
                         jobs.put(("minimize", 0))
                     return 1
+                if vk == VK_D and win_down and not any(user32.GetAsyncKeyState(w) & 0x8000 for w in win_down):
+                    win_down.clear()   # a Win key-up we never saw: plain D (strafe) belongs to the game
                 if vk == VK_D and win_down:
                     # The game swallows Win+D itself, so we do it; D must not reach the game
                     # (strafe), and an unused key in between stops Win from opening Start.
