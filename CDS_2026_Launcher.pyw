@@ -573,6 +573,42 @@ def save_dir_for(which):
     return os.path.join(documents_dir(), "SCi", "DesertStorm" if which == "cds1" else "CDSII")
 
 
+def running_game_pids(exe):
+    """PIDs of processes whose image is exe (the game may have been started outside the launcher)."""
+    name = os.path.basename(exe)
+    try:
+        out = subprocess.run(["tasklist", "/FI", f"IMAGENAME eq {name}", "/FO", "CSV", "/NH"],
+                             capture_output=True, text=True, creationflags=0x08000000).stdout
+    except OSError:
+        return []
+    pids = []
+    for line in out.splitlines():
+        parts = [x.strip('"') for x in line.split('","')]
+        if len(parts) > 1 and parts[0].lower() == name.lower() and parts[1].isdigit():
+            pids.append(int(parts[1]))
+    return pids
+
+
+def bring_game_back(pid):
+    """Restore the game's (minimized) window and give it the foreground. True if a window was found."""
+    user32 = ctypes.windll.user32
+    found = []
+    proto = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+
+    def cb(hwnd, _):
+        owner = wintypes.DWORD()
+        user32.GetWindowThreadProcessId(hwnd, ctypes.byref(owner))
+        if owner.value == pid and user32.IsWindowVisible(hwnd) and not user32.GetWindow(hwnd, 4):
+            found.append(hwnd)
+        return True
+
+    user32.EnumWindows(proto(cb), 0)
+    for hwnd in found:
+        user32.ShowWindow(hwnd, 9)  # SW_RESTORE
+        user32.SetForegroundWindow(hwnd)
+    return bool(found)
+
+
 class LauncherAPI:
     def _load_cfg(self):
         default_state = {
@@ -811,6 +847,10 @@ class LauncherAPI:
         subprocess.Popen(py_cmd(SUBTITLES_SCRIPT, "--mode", mode, "--test"), cwd=ROOT_DIR)
         return {"ok": True, "msg": "تم عرض نموذج الترجمة الفورية أسفل الشاشة!"}
 
+    def is_running(self, which):
+        exe = CDS1_EXE if which == "cds1" else CDS2_EXE if which == "cds2" else None
+        return {"running": bool(exe and running_game_pids(exe))}
+
     def get_continue_info(self, which):
         """Newest save of a game, for the main page's "Continue" button (part 1 only: the
         helper knows its menus)."""
@@ -835,10 +875,15 @@ class LauncherAPI:
             subprocess.Popen(py_cmd(REMAKE_SCRIPT), cwd=os.path.dirname(REMAKE_SCRIPT))
             return {"ok": True, "msg": "تم تشغيل نسخة 2026 3D Remake (المهمة 1)!"}
 
+        exe, cwd = (CDS1_EXE, CDS1_DIR) if which == "cds1" else (CDS2_EXE, CDS2_DIR)
+        # Already running (e.g. after a temporary exit to the desktop): bring it back instead of
+        # starting a second copy, and don't touch its files while it runs.
+        for pid in running_game_pids(exe):
+            if bring_game_back(pid):
+                return {"ok": True, "msg": "اللعبة تعمل بالفعل — أعدتها إلى الشاشة."}
         res = self.apply_settings(st)
         if not res["ok"]:
             return res
-        exe, cwd = (CDS1_EXE, CDS1_DIR) if which == "cds1" else (CDS2_EXE, CDS2_DIR)
         if not os.path.exists(exe):
             return {"ok": False, "msg": f"الملف التنفيذي غير موجود: {exe}"}
         sub_proc = None

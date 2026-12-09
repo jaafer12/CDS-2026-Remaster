@@ -1548,6 +1548,15 @@
   async function refreshContinue() {
     const btn = document.getElementById("btn-continue");
     const fresh = document.getElementById("btn-newgame");
+    const run = await callApi("is_running", state.game);
+    if (run && run.running) {
+      // The game is minimized after a temporary exit: one button brings it back
+      btn.style.display = "none";
+      btn.closest(".cta-row").classList.remove("has-continue");
+      fresh.className = "btn-play";
+      fresh.querySelector("span").textContent = "العودة إلى اللعبة";
+      return;
+    }
     const info = state.game === "cds1" ? await callApi("get_continue_info", state.game) : null;
     const show = !!(info && info.ok);
     btn.style.display = show ? "" : "none";
@@ -1562,13 +1571,17 @@
     showToast("جاري متابعة آخر حفظ في " + GAMES[state.game].title + "...");
     const res = await callApi("launch_game", Object.assign({}, state, { continue: true }));
     if (res && !res.ok) showToast("خطأ: " + res.msg);
+    setTimeout(refreshContinue, 3000);
   }
 
   async function launchSelectedGame() {
     showToast("جاري تجهيز وتشغيل " + GAMES[state.game].title + "...");
     const res = await callApi("launch_game", state);
     if (res && !res.ok) showToast("خطأ: " + res.msg);
+    else if (res && res.msg && res.msg.startsWith("اللعبة تعمل")) showToast(res.msg);
+    setTimeout(refreshContinue, 3000);
   }
+  window.addEventListener("focus", () => refreshContinue());
 
   async function refreshLan() {
     const info = await callApi("get_lan_info");
